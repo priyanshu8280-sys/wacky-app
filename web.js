@@ -360,4 +360,11 @@
   setTimeout(due, 1500);
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'focus') due(); });
+  // A new version took over: show it (not while an alarm is ringing)
+  let hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  navigator.serviceWorker && navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) { hadController = true; return; }
+    const reload = () => ring ? setTimeout(reload, 5000) : (top === self ? location.reload() : parent.location.reload());
+    reload();
+  });
 })();

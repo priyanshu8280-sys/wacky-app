@@ -294,7 +294,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 #logo .ck{position:absolute;inset:-8px;width:64px;height:64px}
 @media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important} }
 </style>
-<script>if (top === self && innerWidth >= 700) { window.__leaving = true; location.replace('frame.html' + location.search); } else if (top !== self) document.documentElement.classList.add('framed');</script>
+<script>(function () {
+  if (top !== self) { document.documentElement.classList.add('framed'); return; }
+  // Wide window (computer): show Wacky inside a phone. Checked again on every resize,
+  // so an app window that opens small and then grows still ends up in the phone.
+  var go = function () { if (window.WackyRing && WackyRing.info() !== '{}') { clearTimeout(t); t = setTimeout(go, 3000); return; }
+    if (innerWidth >= 700 && !window.__leaving) { window.__leaving = true; location.replace('frame.html' + location.search.replace('?app&', '?').replace('?app', '')); } };
+  go(); var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(go, 350); });
+})();</script>
 <meta name="theme-color" content="#FF4D2E">
 <meta name="description" content="Wacky: the alarm that gets you up.">
 <link rel="manifest" href="manifest.webmanifest">
