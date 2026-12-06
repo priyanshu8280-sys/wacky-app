@@ -67,7 +67,7 @@ setInterval(() => {
   try {
     const d = app.contentDocument; if (!d || !d.body) return;
     const ring = d.querySelector('body > iframe'), sp = d.getElementById('splash');
-    let bg = ring ? '#141210' : sp && !sp.classList.contains('out') ? '#FF4D2E' : getComputedStyle(d.body).backgroundColor;
+    let bg = ring ? '#141210' : sp && !sp.classList.contains('out') ? '#FF4D2E' : (getComputedStyle(d.documentElement).getPropertyValue('--bg').trim() || '#141210');
     const light = lum(bg.startsWith('#') ? 'rgb(' + [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16)).join(',') + ')' : bg) > .6;
     sb.classList.toggle('dk', light); sb.style.background = bg; nav.style.color = light ? '#161412' : '#fff';
     document.title = d.title || 'Wacky';
