@@ -1,6 +1,6 @@
 // Offline: keep the app's files, serve them first, refresh them in the background
-const CACHE = 'wacky-1.4.0-ca5769c5';
-const FILES = ['./', 'index.html', 'ring.html', 'web.js', 'web-after.js', 'frame.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const CACHE = 'wacky-1.4.0-a4ec53ec';
+const FILES = ['./', 'index.html', 'ring.html', 'web.js', 'web-after.js', 'desktop.css', 'frame.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

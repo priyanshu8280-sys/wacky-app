@@ -1,0 +1,58 @@
+/* Wacky on a computer: a real wide layout (phones keep the phone layout) */
+@media (min-width: 900px) {
+  :root { --sat: 0px !important; --sab: 0px !important; }
+  body { background: radial-gradient(1100px 520px at 12% -10%, var(--redSoft), transparent 70%), var(--bg); }
+  #app { background: transparent; }
+
+  /* pages: centred, roomy, two columns under the title */
+  .page { padding: 34px 40px 130px; }
+  .page.on { display: block; }
+  .page > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
+  .page > .head { margin-bottom: 26px; }
+  .head h1 { font-size: 34px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 28px; align-items: start; }
+  .cols > div > :first-child { margin-top: 0; }
+  .cols .label:first-child { margin-top: 0; }
+
+  /* alarms */
+  #next { min-height: 190px; }
+  .naps button { padding: 16px 0; }
+  .naps button:hover, .tcard:hover, .box .row:hover, .box .item:hover, .list > *:hover { background: var(--soft); }
+  .list { max-height: calc(100vh - 220px); overflow-y: auto; scrollbar-width: thin; }
+
+  /* timers: running ones in a row of cards above the form */
+  #tWrap .tlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  #tWrap .tlist > * { margin: 0; }
+  .tpick { max-width: none; }
+
+  /* check & settings */
+  .intro { margin: -14px 0 22px; max-width: 1120px; }
+  .btn { margin-top: 18px; }
+
+  /* the tab bar: a floating pill at the bottom, like plnr. */
+  nav { left: 50%; right: auto; bottom: 22px; transform: translateX(-50%); width: auto; gap: 4px; padding: 6px;
+    border: 1.5px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); }
+  nav button { flex: none; flex-direction: row; gap: 8px; padding: 11px 20px; border-radius: 999px; font-size: 14px; }
+  nav button svg { width: 20px; height: 20px; }
+  nav button:hover { color: var(--ink); }
+  nav button.on { background: var(--soft); }
+  nav button .dot { top: 8px; left: 30px; }
+
+  /* sheets become centred windows */
+  .sheet { left: 50%; right: auto; top: 50%; bottom: auto; width: 560px; max-height: min(88vh, 860px); border-radius: 26px;
+    border: 1.5px solid var(--line); box-shadow: 0 40px 90px -30px rgba(0,0,0,.6);
+    transform: translate(-50%, -46%) scale(.97); opacity: 0; pointer-events: none; transition: transform .25s cubic-bezier(.2,.9,.25,1), opacity .2s; }
+  .sheet.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+  .sheet .grab { visibility: hidden; height: 2px; }
+  .sheet .bd { padding-bottom: 24px; }
+  .sheet .hd button:hover { color: var(--ink); }
+  .sheet .hd .save:hover { color: var(--red); filter: brightness(1.1); }
+
+  /* toast: a small card above the tab bar */
+  #toast { left: 50%; right: auto; width: max-content; max-width: 460px; bottom: 96px; transform: translate(-50%, 12px); }
+  #toast.on { transform: translate(-50%, 0); }
+
+  button, .row, .item, .naps button { cursor: pointer; }
+}
+@media (min-width: 900px) and (max-height: 640px) { .page { padding-top: 22px; } }

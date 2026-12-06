@@ -41,5 +41,27 @@
   const rs = window.renderSettings;
   window.renderSettings = function () { rs(); const sp = document.querySelector('#setBox .row[data-k="speaker"]'); sp && sp.remove(); const mv = document.getElementById('mv'); mv && mv.closest('.blockrow').remove(); };
 
+  // Computer layout: each page's cards in two columns (on a phone the columns simply stack)
+  function columns(pageId, rightFrom, full) {
+    const pg = document.getElementById(pageId); if (!pg || pg.querySelector(':scope > .cols')) return;
+    const kids = [...pg.children].filter(k => !k.classList.contains('head') && !(full || []).includes(k));
+    const cut = kids.indexOf(rightFrom); if (cut < 0) return;
+    const wrap = document.createElement('div'), L = document.createElement('div'), R = document.createElement('div');
+    wrap.className = 'cols'; L.className = 'colL'; R.className = 'colR';
+    kids[0].before(wrap); wrap.append(L, R);
+    kids.slice(0, cut).forEach(k => L.append(k)); kids.slice(cut).forEach(k => R.append(k));
+  }
+  const q = s => document.querySelector(s);
+  columns('p-alarms', [...q('#p-alarms').querySelectorAll(':scope > .label')][1]);
+  columns('p-timer', [...q('#p-timer').querySelectorAll(':scope > .sec')].find(k => k.textContent.trim() === 'Name'), [q('#tWrap')]);
+  columns('p-check', q('#p-check > .label'));
+  columns('p-settings', [...q('#p-settings').querySelectorAll(':scope > .label')][1]);
+  // On the check page the button and its note belong under the progress card
+  const ck = q('#p-check .colR'), cl = q('#p-check .colL');
+  if (ck && cl) [...ck.querySelectorAll(':scope > .btn, :scope > .note')].forEach(k => cl.append(k));
+  // Settings: "Look" goes on the left, under your mornings
+  const sl = q('#p-settings .colL'), sr = q('#p-settings .colR');
+  if (sl && sr) { const look = [...sr.children].find(k => k.classList.contains('label') && /Look/.test(k.textContent)); if (look) { sl.append(look, q('#themeSeg')); } }
+
   badge();
 })();
