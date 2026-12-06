@@ -1,0 +1,21 @@
+{
+  "name": "Wacky Alarm",
+  "short_name": "Wacky",
+  "description": "The alarm that gets you up: alarms, wake-up tasks and timers.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FF4D2E",
+  "theme_color": "#FF4D2E",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Timer", "url": "./?go=timer", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "New alarm", "url": "./?go=new", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

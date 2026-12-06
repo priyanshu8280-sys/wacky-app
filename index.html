@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Wacky</title>
+<style>
+:root{
+  --sat:24px; --sab:16px;
+  --bg:#F4F1EA; --card:#FFFFFF; --soft:#EBE6DC; --ink:#161412; --ink2:#6B655C; --ink3:#A39C91; --line:#E2DCD0;
+  --red:#FF4D2E; --redSoft:#FFE6E0; --green:#1E9E63; --greenSoft:#DDF3E8;
+  --cond:"Roboto Condensed","Bahnschrift Condensed","Arial Narrow",Roboto,sans-serif;
+  --body:Roboto,"Segoe UI",system-ui,sans-serif;
+}
+:root.dark{ --bg:#141210; --card:#1E1B18; --soft:#2A2622; --ink:#F4F1EA; --ink2:#A8A196; --ink3:#6E685F; --line:#2E2A25; --redSoft:#3A1E17; --greenSoft:#163126; --green:#3FCB8A; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit;user-select:text;-webkit-user-select:text}
+.big{font-family:var(--cond);font-stretch:75%;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+
+#app{position:fixed;inset:0}
+.page{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--sat) + 12px) 18px calc(var(--sab) + 104px);scrollbar-width:none;display:none}
+.page::-webkit-scrollbar{display:none}
+.page.on{display:block;animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.head h1{font-size:28px;font-weight:700;letter-spacing:-.4px}
+.head small{display:block;font-size:13.5px;color:var(--ink2);margin-bottom:2px}
+.new{display:flex;align-items:center;gap:6px;padding:11px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
+.new svg{width:16px;height:16px}
+.new:active{transform:scale(.96)}
+
+/* next alarm */
+.next{background:var(--red);color:#fff;border-radius:24px;padding:20px 22px 22px;position:relative;overflow:hidden}
+.next .k{font-size:14px;font-weight:600;opacity:.9}
+.next .t{display:flex;align-items:baseline;gap:8px;margin:4px 0 2px}
+.next .t b{font-size:88px;line-height:.95}
+.next .t span{font-size:24px;font-weight:700}
+.next .in{font-size:16px;font-weight:600}
+.next .bed{font-size:13.5px;opacity:.85;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.3)}
+.next .clock{position:absolute;right:-26px;top:-26px;width:140px;height:140px;opacity:.16}
+.next.none{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.next.none .t b{font-size:44px;letter-spacing:-.5px}
+.next.none .in{color:var(--ink2);font-weight:500;font-size:15px}
+
+.label{font-size:14px;font-weight:700;color:var(--ink2);margin:26px 2px 10px;display:flex;justify-content:space-between}
+.label span{font-weight:500;color:var(--ink3)}
+
+.naps{display:flex;gap:8px}
+.naps button{flex:1;padding:12px 0;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:15px}
+.naps button:active{background:var(--soft)}
+
+/* alarm list */
+.list{background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden}
+.alarm{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 18px}
+.alarm+.alarm{border-top:1.5px solid var(--line)}
+.alarm:active{background:var(--soft)}
+.alarm .m{flex:1;min-width:0}
+.alarm .t{display:flex;align-items:baseline;gap:5px}
+.alarm .t b{font-size:46px;line-height:1}
+.alarm .t span{font-size:15px;font-weight:700}
+.alarm .d{font-size:14px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alarm .d b{color:var(--ink);font-weight:600}
+.alarm .d i{font-style:normal;color:var(--red);font-weight:600}
+.alarm.off .t,.alarm.off .d{opacity:.4}
+.empty{padding:34px 20px;text-align:center;color:var(--ink2);font-size:15px;line-height:1.5}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+
+.sw{position:relative;flex:none;width:50px;height:30px;border-radius:99px;background:var(--soft);transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+.sw.on{background:var(--red)}
+.sw.on::after{transform:translateX(20px)}
+:root.dark .sw:not(.on)::after{background:var(--ink3)}
+
+/* bottom bar */
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;padding:8px 18px calc(var(--sab) + 8px);background:var(--bg);border-top:1.5px solid var(--line)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:12px;font-weight:600;color:var(--ink3);position:relative}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--ink)}
+nav button.on svg{color:var(--red)}
+nav button .dot{position:absolute;top:4px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--red);display:none}
+nav button.alert .dot{display:block}
+
+/* check + settings */
+.intro{font-size:15px;line-height:1.5;color:var(--ink2);margin:-8px 2px 18px}
+.progress{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px}
+.progress .row1{display:flex;align-items:baseline;justify-content:space-between}
+.progress b{font-size:44px;line-height:1}
+.progress span{font-size:15px;font-weight:600;color:var(--ink2)}
+.bar{height:10px;border-radius:9px;background:var(--soft);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .6s}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden}
+.item{display:flex;align-items:center;gap:14px;padding:15px 16px}
+.item+.item{border-top:1.5px solid var(--line)}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block;font-size:15.5px;font-weight:600}
+.item .tx small{display:block;font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.4}
+.ok{flex:none;width:28px;height:28px;border-radius:50%;background:var(--greenSoft);color:var(--green);display:grid;place-items:center;font-weight:800;font-size:14px}
+.fix{flex:none;padding:9px 16px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:14px}
+.fix.soft{background:var(--soft);color:var(--ink)}
+.btn{width:100%;padding:17px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:700;margin-top:18px}
+.btn:active{transform:scale(.98)}
+.note{font-size:13px;color:var(--ink2);text-align:center;margin-top:10px;line-height:1.45}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden}
+.stats div{padding:16px 12px;text-align:center}
+.stats div+div{border-left:1.5px solid var(--line)}
+.stats b{display:block;font-size:36px;line-height:1}
+.stats small{display:block;font-size:12px;color:var(--ink2);margin-top:6px;line-height:1.3}
+.week{display:flex;justify-content:space-between;padding:16px 18px;border-top:1.5px solid var(--line)}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink3)}
+.week i{width:28px;height:28px;border-radius:50%;background:var(--soft)}
+.week i.ok2{background:var(--green)} .week i.sn{background:#FFB020} .week i.mi{background:var(--red)}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--soft) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:2px solid var(--red);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+.seg button{flex:1;padding:10px 2px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink2)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* timer */
+.tlist{display:flex;flex-direction:column;gap:10px}
+.tcard{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:22px}
+.tcard.running{border-color:var(--red)}
+.tplay{position:relative;flex:none;width:64px;height:64px;display:grid;place-items:center;border-radius:50%}
+.tplay svg.r{position:absolute;inset:0;width:64px;height:64px;transform:rotate(-90deg)}
+.tplay .bg{stroke:var(--soft)} .tplay .fg{stroke:var(--red);transition:stroke-dashoffset .25s linear}
+.tplay i{width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
+.tcard.paused .tplay i,.tcard.idle .tplay i{background:var(--ink);color:var(--bg)}
+.tplay i svg{width:18px;height:18px}
+.tm{flex:1;min-width:0}
+.tm small{display:block;font-size:13.5px;color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm b{display:block;font-size:40px;line-height:1.05}
+.tcard.paused .tm b{color:var(--ink2)}
+.tact{display:flex;gap:6px;flex:none}
+.tact button{padding:10px 11px;border-radius:12px;background:var(--soft);font-weight:700;font-size:14px}
+.tact .more{width:38px;padding:10px 0;font-size:18px;line-height:1}
+.tpick .col{width:78px}
+.tcap{display:flex;justify-content:center;gap:38px;font-size:12.5px;font-weight:600;color:var(--ink3);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:10px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-size:14.5px;font-weight:700}
+.chips button small{font-weight:500;color:var(--ink2);margin-left:4px}
+.chips button.add{border-style:dashed;color:var(--ink2)}
+.chips button:active{background:var(--soft)}
+.go{width:100%;padding:18px;border-radius:18px;background:var(--red);color:#fff;font-size:17px;font-weight:800;margin-top:20px;box-shadow:0 8px 20px -10px rgba(255,77,46,.8)}
+.go:active{transform:scale(.98)}
+.editing{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink2);margin:0 2px 10px}
+.editing button{color:var(--red);font-weight:700;font-size:14px}
+
+/* date + calendar */
+.dateRow{margin-top:10px}
+.dateRow .val b{color:var(--red)}
+.dateRow .clr{width:30px;height:30px;border-radius:50%;background:var(--soft);font-size:16px;line-height:1;color:var(--ink2);flex:none}
+.cal{padding:4px 18px calc(var(--sab) + 22px)}
+.cal .mh{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
+.cal .mh b{font-size:19px;font-weight:700}
+.cal .mh button{width:42px;height:42px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:20px;font-weight:700}
+.cal .mh button:disabled{opacity:.3}
+.cal .wk,.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wk span{font-size:12.5px;font-weight:700;color:var(--ink3);padding:4px 0}
+.cal .grid button{aspect-ratio:1;border-radius:50%;font-size:16px;font-weight:600}
+.cal .grid button:disabled{color:var(--ink3);opacity:.45}
+.cal .grid button.today{box-shadow:inset 0 0 0 1.5px var(--ink3)}
+.cal .grid button.on{background:var(--red);color:#fff;box-shadow:none}
+.cal .grid button:not(:disabled):not(.on):active{background:var(--soft)}
+.cal .jump{display:flex;gap:8px;margin-top:16px}
+.cal .jump button{flex:1;padding:12px 0;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:14px}
+.cal .pick{margin-top:12px}
+
+/* sheets */
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-height:94%;display:flex;flex-direction:column;background:var(--bg);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1)}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:10px auto 0;flex:none}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 6px;flex:none}
+.sheet .hd b{font-size:17px;font-weight:700}
+.sheet .hd button{padding:10px 12px;font-size:16px;font-weight:600;color:var(--ink2)}
+.sheet .hd .save{color:var(--red);font-weight:700}
+.sheet .bd{overflow-y:auto;padding:6px 18px calc(var(--sab) + 24px);scrollbar-width:none}
+.sheet .bd::-webkit-scrollbar{display:none}
+.sec{font-size:14px;font-weight:700;color:var(--ink2);margin:24px 2px 10px}
+
+.picker{position:relative;display:flex;justify-content:center;align-items:center;gap:4px;height:216px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden}
+.picker::before{content:"";position:absolute;left:12px;right:12px;top:80px;height:56px;border-radius:14px;background:var(--soft)}
+.col{position:relative;width:86px;height:216px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+.col::-webkit-scrollbar{display:none}
+.col div{height:56px;display:grid;place-items:center;scroll-snap-align:center;font-family:var(--cond);font-stretch:75%;font-weight:800;font-size:44px;color:var(--ink3)}
+.col div.on{color:var(--ink)}
+.col .pad{height:80px;scroll-snap-align:none}
+.colon{position:relative;font-family:var(--cond);font-weight:800;font-size:40px;color:var(--ink3)}
+.ap{position:relative;display:flex;flex-direction:column;gap:6px;margin-left:8px}
+.ap button{padding:9px 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--ink3)}
+.ap button.on{background:var(--ink);color:var(--bg)}
+.when{text-align:center;font-size:14px;color:var(--ink2);margin-top:10px}
+.when b{color:var(--ink)}
+
+.days{display:flex;justify-content:space-between;gap:6px}
+.days button{flex:1;max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:15px;color:var(--ink2)}
+.days button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.field{width:100%;padding:15px 16px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);font-size:16px;outline:none}
+.field:focus{border-color:var(--ink)}
+
+.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.modes button{padding:12px 0;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--ink2)}
+.modes button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hint{font-size:13.5px;color:var(--ink2);line-height:1.45;margin:10px 2px 0}
+
+.row{display:flex;align-items:center;gap:12px;padding:15px 16px}
+.row+.row{border-top:1.5px solid var(--line)}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:15.5px;font-weight:600}
+.row .tx small{display:block;font-size:13px;color:var(--ink2);margin-top:2px;line-height:1.4}
+.row .val{font-size:14px;color:var(--ink2);font-weight:600}
+.blockrow{padding:14px 16px}
+.blockrow+.row,.row+.blockrow,.blockrow+.blockrow{border-top:1.5px solid var(--line)}
+.blockrow .top{display:flex;justify-content:space-between;font-size:15.5px;font-weight:600;margin-bottom:10px}
+.blockrow .top span{color:var(--ink2);font-weight:500;font-size:14px}
+.del{width:100%;padding:16px;border-radius:16px;background:var(--redSoft);color:var(--red);font-weight:700;font-size:15.5px;margin-top:24px}
+
+.tone{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.tone+.tone{border-top:1.5px solid var(--line)}
+.tone b{flex:1;font-size:15.5px;font-weight:600}
+.tone .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.tone.on .ck{border:7px solid var(--red)}
+
+.menu{padding:6px 16px calc(var(--sab) + 18px)}
+.menu .who{font-size:14px;color:var(--ink2);padding:6px 4px 10px;font-weight:600}
+.menu button{width:100%;text-align:left;padding:16px;border-radius:14px;font-size:16px;font-weight:600}
+.menu button:active{background:var(--soft)}
+.menu button.red{color:var(--red)}
+
+#toast{position:fixed;z-index:40;left:18px;right:18px;bottom:calc(var(--sab) + 84px);padding:15px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:14.5px;font-weight:600;
+  opacity:0;transform:translateY(14px);pointer-events:none;transition:all .25s ease-out;display:flex;justify-content:space-between;gap:10px}
+#toast.on{opacity:1;transform:none}
+#toast u{text-decoration:none;color:var(--red);font-weight:700}
+
+/* the clock drawing (splash + logo): same shapes as the app icon */
+.ck{overflow:visible;display:block}
+.ck .fill{fill:#fff}
+.ck .ln{stroke:#fff;stroke-width:3;stroke-linecap:round}
+.ck .leg{stroke:#fff;stroke-width:4;stroke-linecap:round;fill:none}
+.ck .hand{stroke:#FF4D2E;stroke-width:3.6;stroke-linecap:round;transform-box:view-box;transform-origin:54px 58px;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.ck .dot{fill:#FF4D2E}
+.ck .body{transform-box:view-box;transform-origin:54px 58px;transform:rotate(-8deg)}
+.ck .hammer{transform-box:view-box;transform-origin:54px 37px}
+.ck .waves{transform-box:view-box;transform-origin:54px 57px}
+.ck .waves path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+.ck .w1{opacity:.7}.ck .w2{opacity:.4}
+.ck.ringing .body{animation:wob .8s linear}
+.ck.ringing .hammer{animation:buzz .08s linear 9}
+.ck.ringing .waves{animation:wave .8s ease-out}
+@keyframes wob{0%{transform:rotate(-8deg)}12%{transform:rotate(12deg)}25%{transform:rotate(-14deg)}38%{transform:rotate(13deg)}51%{transform:rotate(-12deg)}64%{transform:rotate(9deg)}80%{transform:rotate(-5deg)}100%{transform:rotate(-8deg)}}
+@keyframes buzz{0%,100%{transform:rotate(0)}25%{transform:rotate(-24deg)}75%{transform:rotate(24deg)}}
+@keyframes wave{0%{opacity:0;transform:scale(.75)}20%{opacity:1;transform:scale(1.08)}40%{opacity:.3}60%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:none}}
+
+/* opening: picks up exactly where Android's launch icon stops, rings,
+   shows the name, then shrinks into the logo at the top of Alarms */
+#splash{position:fixed;inset:0;z-index:70;background:transparent;overflow:hidden}
+#splash::before{content:"";position:absolute;inset:0;background:#FF4D2E;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
+#splash.leave::before{opacity:0}
+#splash.leave{pointer-events:none}
+#splash.out{opacity:0;transition:opacity .18s;pointer-events:none}
+#sstage{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;transition:transform .55s cubic-bezier(.3,1.35,.5,1)}
+#sstage .ck{width:240px;height:240px}
+#splash.up #sstage{transform:translateY(-84px) scale(.66)}
+#splash.leave #sstage{transition:transform .55s cubic-bezier(.45,0,.2,1)}
+#sstage{will-change:transform}
+#sstage::before{content:"";position:absolute;left:30px;top:30px;width:180px;height:180px;border-radius:56px;background:#FF4D2E;opacity:0;transition:opacity .3s}
+#splash.leave #sstage::before{opacity:1}
+.rip{position:absolute;left:50%;top:calc(50% + 9px);width:96px;height:96px;margin:-48px;border-radius:50%;border:3px solid rgba(255,255,255,.75);opacity:0;pointer-events:none}
+#splash.rip-on .rip{animation:rip 1s cubic-bezier(.2,.7,.3,1) forwards}
+#splash.rip-on .rip:nth-of-type(2){animation-delay:.16s}
+#splash.rip-on .rip:nth-of-type(3){animation-delay:.32s}
+@keyframes rip{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}
+#sword{position:absolute;left:0;right:0;top:calc(50% + 34px);text-align:center;font-size:58px;color:#fff;white-space:nowrap}
+#sword i{font-style:normal;display:inline-block;opacity:0;transform:translateY(34px) scale(.5) rotate(-10deg)}
+#splash.words #sword i{animation:pop .55s cubic-bezier(.3,1.7,.5,1) forwards;animation-delay:calc(var(--i) * 60ms)}
+@keyframes pop{to{opacity:1;transform:none}}
+#stag{position:absolute;left:0;right:0;top:calc(50% + 112px);text-align:center;font-size:15px;font-weight:500;color:rgba(255,255,255,.88);opacity:0;transform:translateY(8px);transition:opacity .4s .45s,transform .4s .45s}
+#splash.words #stag{opacity:1;transform:none}
+#splash.leave #sword,#splash.leave #stag{opacity:0;transition:opacity .2s}
+#shint{position:absolute;left:0;right:0;bottom:calc(var(--sab,0px) + 28px);text-align:center;font-size:12.5px;color:rgba(255,255,255,.6);opacity:0;transition:opacity .4s .3s}
+#splash.words #shint{opacity:1}
+
+/* logo at the top of Alarms: tap it and it rings */
+.brand{display:flex;align-items:center;gap:12px}
+#logo{position:relative;width:48px;height:48px;border-radius:15px;background:var(--red);flex:none;box-shadow:0 6px 16px -6px rgba(255,77,46,.6);transition:transform .15s}
+#logo:active{transform:scale(.92)}
+#logo .ck{position:absolute;inset:-8px;width:64px;height:64px}
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important} }
+</style>
+<script>if (top === self && innerWidth >= 700) { window.__leaving = true; location.replace('frame.html' + location.search); } else if (top !== self) document.documentElement.classList.add('framed');</script>
+<meta name="theme-color" content="#FF4D2E">
+<meta name="description" content="Wacky: the alarm that gets you up.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wacky">
+<style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
+html.framed{--sat:34px!important;--sab:14px!important}</style>
+</head>
+<body>
+
+<div id="splash">
+  <div id="sstage"><span class="rip"></span><span class="rip"></span><span class="rip"></span></div>
+  <div id="sword" class="big"><i style="--i:0">W</i><i style="--i:1">a</i><i style="--i:2">c</i><i style="--i:3">k</i><i style="--i:4">y</i></div>
+  <div id="stag">The alarm that gets you up</div>
+  <div id="shint">Tap the clock to ring it</div>
+</div>
+<script>
+// One drawing for the opening clock and the logo (same as the app icon)
+function clockSvg() {
+  return '<svg class="ck" viewBox="0 0 108 108" aria-hidden="true"><g class="waves"><path class="w1" d="M27,50 a12,12 0 0 0 0,15 M81,50 a12,12 0 0 1 0,15"/><path class="w2" d="M22,46 a18,18 0 0 0 0,23 M86,46 a18,18 0 0 1 0,23"/></g>'
+    + '<g class="body"><path class="fill" d="M31.5,44.5 A13,13 0 0 1 46.5,30.5 Z M76.5,44.5 A13,13 0 0 0 61.5,30.5 Z"/><g class="hammer"><path class="ln" d="M54,36.5 V29"/><circle class="fill" cx="54" cy="26.1" r="3.6"/></g>'
+    + '<path class="leg" d="M41,76 L36.5,82 M67,76 L71.5,82"/><circle class="fill" cx="54" cy="58" r="21.5"/>'
+    + '<path class="hand hr" d="M54,58 V48.7" style="transform:rotate(306deg)"/><path class="hand mn" d="M54,58 V45.6" style="transform:rotate(50deg)"/><circle class="dot" cx="54" cy="58" r="2.8"/></g></svg>';
+}
+document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
+</script>
+
+<div id="app">
+  <!-- ALARMS -->
+  <section class="page on" id="p-alarms">
+    <div class="head"><div class="brand"><button id="logo" aria-label="Wacky: when is my next alarm?"></button><div><small id="today"></small><h1>Alarms</h1></div></div>
+      <button class="new" onclick="openEdit()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 2.5v11M2.5 8h11"/></svg>New</button></div>
+    <div id="next"></div>
+    <div class="label">Quick alarm <span>rings in…</span></div>
+    <div class="naps" id="naps"></div>
+    <div class="label">Your alarms <span id="count"></span></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- TIMER -->
+  <section class="page" id="p-timer">
+    <div class="head"><div><h1>Timer</h1></div></div>
+    <div id="tWrap"></div>
+    <div class="label" id="tNewLabel">New timer</div>
+    <div id="tEditing"></div>
+    <div class="picker tpick"><div class="col" id="tH"></div><div class="colon">:</div><div class="col" id="tM"></div><div class="colon">:</div><div class="col" id="tS"></div></div>
+    <div class="tcap"><span>hours</span><span>min</span><span>sec</span></div>
+
+    <div class="sec">Quick</div>
+    <div class="chips" id="tQuick"></div>
+    <div class="sec">Saved <span style="font-weight:500;color:var(--ink3)">· hold one to remove it</span></div>
+    <div class="chips" id="tPresets"></div>
+
+    <div class="sec">Name</div>
+    <input class="field" id="tName" maxlength="30" placeholder="e.g. Pasta, Workout, Study">
+
+    <div class="sec">When it ends</div>
+    <div class="box">
+      <div class="row" onclick="openTones(td)"><div class="tx"><b>Sound</b></div><span class="val" id="tSound"></span><span class="val">›</span></div>
+      <div class="blockrow"><div class="top">Ring for</div><div class="seg" id="tRing"><button data-v="10">10 sec</button><button data-v="60">1 min</button><button data-v="0">Until I stop it</button></div></div>
+      <div class="row" onclick="tFlip('repeat')"><div class="tx"><b>Repeat</b><small>Starts again by itself. Good for workouts and study breaks.</small></div><div class="sw" id="tRep"></div></div>
+      <div class="row" onclick="tFlip('vibrate')"><div class="tx"><b>Vibrate</b></div><div class="sw" id="tVib"></div></div>
+    </div>
+    <button class="go" id="tGo">Start</button>
+    <div class="note">Rings on time while Wacky is open. In the background is fine.</div>
+  </section>
+
+  <!-- CHECK -->
+  <section class="page" id="p-check">
+    <div class="head"><div><h1>Check</h1></div></div>
+    <div class="intro">A web app rings only while it's open. Fix these once, then leave Wacky open or in the background.</div>
+    <div class="progress" id="progress"></div>
+    <div class="label">In this browser</div>
+    <div class="box" id="checks"></div>
+    <button class="btn" onclick="testAlarm()">Ring a test alarm in 10 seconds</button>
+    <div class="note">Keep Wacky open. It rings in 10 seconds.</div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="p-settings">
+    <div class="head"><div><h1>Settings</h1></div></div>
+    <div class="label" style="margin-top:0">Your mornings</div>
+    <div class="box"><div class="stats" id="stats" style="border:0;border-radius:0"></div><div class="week" id="week"></div></div>
+    <div class="label">Alarms</div>
+    <div class="box" id="setBox"></div>
+    <div class="label">Look</div>
+    <div class="seg" id="themeSeg"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+    <div class="label">App</div>
+    <div class="box"><div class="item" onclick="Wacky.checkUpdate()"><div class="tx"><b>Check for updates</b><small id="ver"></small></div><span class="fix soft">Check</span></div></div>
+    <div class="note" style="margin-top:16px">Wacky works offline. Your alarms stay in this browser.</div>
+  </section>
+</div>
+
+<nav id="nav">
+  <button class="on" data-p="alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.6M4 5.5 6.8 3M20 5.5 17.2 3"/></svg>Alarms</button>
+  <button data-p="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 4.5 8 5 8 9s-8 4.5-8 9M16 3c0 4.5-8 5-8 9s8 4.5 8 9"/></svg>Timer</button>
+  <button data-p="check"><span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.5"/></svg>Check</button>
+  <button data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h4M12 17h8"/><circle cx="15" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
+</nav>
+
+<div class="scrim" id="scrim" onclick="closeSheets()"></div>
+
+<div class="sheet" id="edit">
+  <div class="grab"></div>
+  <div class="hd"><button onclick="closeSheets()">Cancel</button><b id="editTitle">New alarm</b><button class="save" onclick="saveEdit()">Save</button></div>
+  <div class="bd" id="editBody">
+    <div class="picker"><div class="col" id="wH"></div><div class="colon">:</div><div class="col" id="wM"></div><div class="ap" id="ap"><button data-v="0">AM</button><button data-v="1">PM</button></div></div>
+    <div class="when" id="when"></div>
+
+    <div class="sec">Repeat</div>
+    <div class="days" id="days"></div>
+    <div class="box dateRow"><div class="row" onclick="openCal()"><div class="tx"><b>On a date</b><small id="dateSub">Ring once on a day you pick from the calendar</small></div><span class="val" id="dateVal"></span><span class="val" id="dateArrow">›</span></div></div>
+
+    <div class="sec">Name</div>
+    <input class="field" id="name" maxlength="40" placeholder="e.g. Gym, College">
+
+    <div class="sec">To turn it off</div>
+    <div class="modes" id="modes"></div>
+    <div class="hint" id="modeHint"></div>
+    <div id="lvlWrap" style="margin-top:10px"><div class="seg" id="lvl"><button data-v="1">Easy</button><button data-v="2">Medium</button><button data-v="3">Hard</button></div></div>
+
+    <div class="sec">Sound</div>
+    <div class="box">
+      <div class="row" onclick="openTones()"><div class="tx"><b>Sound</b></div><span class="val" id="soundName"></span><span class="val">›</span></div>
+      <div class="blockrow"><div class="top">Volume <span id="volTx"></span></div><input type="range" id="vol" min="0" max="100" step="5"></div>
+      <div class="blockrow"><div class="top">Start quiet, get louder</div><div class="seg" id="fade"><button data-v="0">Off</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="180">3 min</button></div></div>
+      <div class="row" onclick="flip('vibrate')"><div class="tx"><b>Vibrate</b></div><div class="sw" id="vib"></div></div>
+    </div>
+
+    <div class="sec">Snooze</div>
+    <div class="box">
+      <div class="blockrow"><div class="top">Snooze for</div><div class="seg" id="snz"><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button></div></div>
+      <div class="blockrow"><div class="top">Allowed</div><div class="seg" id="snzMax"><button data-v="0">Never</button><button data-v="1">Once</button><button data-v="3">3 times</button><button data-v="99">Always</button></div></div>
+    </div>
+
+    <div class="sec">Extra safety</div>
+    <div class="box"><div class="row" onclick="flip('wakeCheck')"><div class="tx"><b>Check I'm awake</b><small>3 minutes after you turn it off, Wacky asks you to tap "I'm awake". If you don't, it rings again.</small></div><div class="sw" id="wc"></div></div></div>
+
+    <div id="delWrap"></div>
+  </div>
+</div>
+
+<div class="sheet" id="tones" style="z-index:23">
+  <div class="grab"></div>
+  <div class="hd"><span style="width:70px"></span><b>Sound</b><button class="save" onclick="closeTones()">Done</button></div>
+  <div class="bd" id="toneList"></div>
+</div>
+
+<div class="sheet" id="calSheet" style="z-index:23">
+  <div class="grab"></div>
+  <div class="hd"><button onclick="closeCal()">Cancel</button><b>Pick a date</b><span style="width:70px"></span></div>
+  <div class="cal" id="calBody"></div>
+</div>
+
+<div class="sheet" id="menu"><div class="grab"></div><div class="menu" id="menuBody"></div></div>
+
+<div id="toast"></div>
+
+<script src="web.js"></script>
+<script>
+/* bridge, with a stand-in so the page can be previewed in a browser */
+const store = (() => { try { localStorage.setItem('_t', '1'); return localStorage; } catch (e) { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); } }; } })();
+if (!window.Wacky) {
+  const L = k => JSON.parse(store.getItem(k) || 'null'), S = (k, v) => store.setItem(k, JSON.stringify(v));
+  const nextT = a => { const n = new Date(), d = new Date(); d.setHours(a.hour, a.minute, 0, 0);
+    if (a.date && !a.days.some(x => x)) { const [y, mo, da] = a.date.split('-').map(Number); const c = new Date(y, mo - 1, da, a.hour, a.minute); return c > n ? c.getTime() : 0; }
+    for (let i = 0; i < 9; i++) { const c = new Date(d.getTime() + i * 864e5);
+      if (c > n && (!a.days.some(x => x) || a.days[c.getDay()]) && c.getTime() > (a.skipUntil || 0)) return c.getTime(); } return 0; };
+  window.Wacky = {
+    alarms: () => JSON.stringify((L('a') || []).map(a => ({ ...a, nextAt: a.enabled ? nextT(a) : 0, snoozeAt: 0 })).sort((x, y) => x.hour * 60 + x.minute - y.hour * 60 - y.minute)),
+    save: j => { const a = JSON.parse(j), l = L('a') || []; if (!a.id) a.id = Math.random().toString(36).slice(2); a.skipUntil = 0;
+      const i = l.findIndex(x => x.id === a.id); i >= 0 ? l[i] = a : l.push(a); S('a', l); return String(nextT(a)); },
+    remove: id => S('a', (L('a') || []).filter(a => a.id !== id)),
+    setEnabled: (id, on) => { const l = L('a') || []; const a = l.find(a => a.id === id); a.enabled = on; a.skipUntil = 0; S('a', l); return String(on ? nextT(a) : 0); },
+    skipNext: (id, s) => { const l = L('a') || []; const a = l.find(a => a.id === id); a.skipUntil = 0; if (s) a.skipUntil = nextT(a); S('a', l); },
+    cancelSnooze: () => {}, quick: (m, label) => { const d = new Date(Date.now() + m * 6e4);
+      Wacky.save(JSON.stringify({ hour: d.getHours(), minute: d.getMinutes(), days: [0,0,0,0,0,0,0].map(Boolean), enabled: true, label, sound: '', soundName: 'Sunrise', volume: 100, fade: 0, vibrate: true, snoozeMin: 5, snoozeMax: 3, mission: 'none', level: 1, wakeCheck: false, temp: true })); },
+    next: () => { const l = JSON.parse(Wacky.alarms()).filter(a => a.nextAt); if (!l.length) return ''; l.sort((a, b) => a.nextAt - b.nextAt); return JSON.stringify({ id: l[0].id, at: l[0].nextAt, kind: 'main' }); },
+    settings: () => JSON.stringify(Object.assign({ speaker: true, minVolume: 100, theme: 'auto', clock24: false, autoSnoozeMin: 10 }, L('s') || {})),
+    saveSettings: j => S('s', JSON.parse(j)),
+    history: () => JSON.stringify(L('h') || []),
+    tones: () => JSON.stringify([['wacky:sunrise','Sunrise'],['wacky:chimes','Temple chimes'],['wacky:marimba','Marimba morning'],['wacky:pulse','Classic pulse'],['wacky:rush','Rush (heavy sleepers)']].map(([uri, name]) => ({ uri, name, group: 'Wacky' })).concat([{ uri: 'content://x', name: 'Oxygen', group: 'Phone' }])),
+    pickTone: () => {}, preview: () => {}, stopPreview: () => {},
+    readiness: () => JSON.stringify({ notifications: true, exact: true, fullScreen: false, battery: false, volume: 40, dndBlocks: false, autostartBrand: true, brand: 'Xiaomi', sdk: 35 }),
+    timers: () => JSON.stringify(L('t') || []),
+    timerSave: (j, start) => { const t = JSON.parse(j), l = L('t') || []; if (!t.id) t.id = 't' + Math.random().toString(36).slice(2);
+      t.state = start ? 'running' : 'idle'; t.left = t.total * 1000; t.endAt = start ? Date.now() + t.left : 0; t.rounds = 0;
+      const i = l.findIndex(x => x.id === t.id); i >= 0 ? l[i] = t : l.unshift(t); S('t', l); return JSON.stringify(t); },
+    timerStart: id => { const l = L('t'), t = l.find(x => x.id === id); if (t.state !== 'running') { t.state = 'running'; t.endAt = Date.now() + t.left; } S('t', l); },
+    timerPause: id => { const l = L('t'), t = l.find(x => x.id === id); t.state = 'paused'; t.left = t.endAt - Date.now(); S('t', l); },
+    timerAdd: (id, sec) => { const l = L('t'), t = l.find(x => x.id === id); if (t.state === 'running') t.endAt += sec * 1000; else t.left += sec * 1000; S('t', l); },
+    timerReset: id => { const l = L('t'), t = l.find(x => x.id === id); t.state = 'idle'; t.left = t.total * 1000; S('t', l); },
+    timerDelete: id => S('t', (L('t') || []).filter(x => x.id !== id)),
+    timerPresets: () => JSON.stringify(L('tp') || [{ label: 'Tea', sec: 180 }, { label: 'Eggs', sec: 420 }, { label: 'Focus', sec: 1500 }, { label: 'Nap', sec: 1200 }]),
+    timerPresetsSave: j => S('tp', JSON.parse(j)),
+    fix: () => {}, setAlarmVolume: () => {}, test: () => {}, appVersion: () => '1.0.0', checkUpdate: () => {}, haptic: () => {}, is24: () => false, statusBar: () => {},
+  };
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hap = k => { try { Wacky.haptic(k || 'tap') } catch (e) {} };
+let settings = JSON.parse(Wacky.settings());
+const D1 = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MODES = { none: 'Hold', math: 'Math', shake: 'Shake', type: 'Type', tap: 'Tap' };
+
+function fmt(h, m) {
+  if (settings.clock24) return { t: String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'), ap: '' };
+  return { t: ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0'), ap: h < 12 ? 'AM' : 'PM' };
+}
+const fmtS = (h, m) => { const f = fmt(h, m); return f.t + (f.ap ? ' ' + f.ap : ''); };
+function until(ms) {
+  const mins = Math.max(0, Math.ceil((ms - Date.now()) / 6e4));
+  const d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = mins % 60;
+  if (mins < 1) return 'less than a minute';
+  if (d) return `${d} day${d > 1 ? 's' : ''}${h ? ' ' + h + ' h' : ''}`;
+  if (!h) return `${m} min`;
+  return `${h} h${m ? ' ' + m + ' min' : ''}`;
+}
+function dayWord(ms) {
+  const d = new Date(ms), t = new Date(); t.setHours(0, 0, 0, 0);
+  const diff = Math.round((new Date(d).setHours(0, 0, 0, 0) - t) / 864e5);
+  if (diff === 0) return 'Today'; if (diff === 1) return 'Tomorrow';
+  return DAYN[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+}
+function repeatText(days) {
+  const on = days.map((v, i) => v ? i : -1).filter(i => i >= 0);
+  if (!on.length) return '';
+  if (on.length === 7) return 'Every day';
+  if (on.join() === '1,2,3,4,5') return 'Weekdays';
+  if (on.join() === '0,6') return 'Weekends';
+  return on.map(i => DAYN[i]).join(', ');
+}
+function toast(msg, action) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${action ? `<u>${esc(action.label)}</u>` : ''}`;
+  t.style.pointerEvents = action ? 'auto' : 'none';
+  t.onclick = action ? () => { action.run(); t.classList.remove('on'); } : null;
+  t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => { t.classList.remove('on'); t.style.pointerEvents = 'none'; }, action ? 4000 : 2600);
+}
+
+function applyTheme() {
+  const dark = settings.theme === 'dark' || (settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
+  if (!document.getElementById('splash') || document.getElementById('splash').classList.contains('out')) { try { Wacky.statusBar(dark); } catch (e) {} }
+}
+
+let page = 'alarms';
+function go(p) {
+  if (p === page) return;
+  page = p; hap('tick');
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  if (p === 'check') renderCheck();
+  if (p === 'settings') renderSettings();
+  if (p === 'timer') { if (!$('#tH').children.length) buildTimerForm(); renderTimers(); }
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.p));
+
+/* ---------- alarms ---------- */
+let alarms = [], nextAt = 0;
+function render() {
+  settings = JSON.parse(Wacky.settings());
+  alarms = JSON.parse(Wacky.alarms());
+  const n = new Date();
+  $('#today').textContent = DAYN[n.getDay()] + ', ' + n.getDate() + ' ' + MONTHS[n.getMonth()];
+  renderNext(); renderNaps(); renderList(); badge();
+}
+
+const CLOCK = `<svg class="clock" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M18 36 a18 18 0 0 1 26 -18 M102 36 a18 18 0 0 0 -26 -18"/><circle cx="60" cy="66" r="40"/><path d="M60 46v20l13 8"/></svg>`;
+function renderNext() {
+  const nx = Wacky.next() ? JSON.parse(Wacky.next()) : null, el = $('#next');
+  if (!nx) {
+    nextAt = 0;
+    el.innerHTML = `<div class="next none"><div class="k">Next alarm</div><div class="t"><b class="big">None set</b></div><div class="in">Tap New to set one, or use a quick alarm below.</div></div>`;
+    return;
+  }
+  nextAt = nx.at;
+  const d = new Date(nx.at), f = fmt(d.getHours(), d.getMinutes()), a = alarms.find(z => z.id === nx.id) || {};
+  const bed = new Date(nx.at - 8 * 36e5), showBed = nx.at - Date.now() < 16 * 36e5 && bed > new Date();
+  el.innerHTML = `<div class="next">${CLOCK}<div class="k">${nx.kind === 'snooze' ? 'Snoozed' : 'Next alarm'} · ${dayWord(nx.at)}${a.label ? ' · ' + esc(a.label) : ''}</div>
+    <div class="t"><b class="big">${f.t}</b><span>${f.ap}</span></div>
+    <div class="in">Rings in ${until(nx.at)}</div>
+    ${showBed ? `<div class="bed">Go to bed by ${fmtS(bed.getHours(), bed.getMinutes())} to get 8 hours of sleep.</div>` : ''}</div>`;
+}
+
+const NAPS = [10, 20, 30, 60];
+function renderNaps() {
+  $('#naps').innerHTML = NAPS.map(m => `<button data-m="${m}">${m < 60 ? m + ' min' : '1 hour'}</button>`).join('');
+  $('#naps').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const m = +b.dataset.m; hap('confirm');
+    Wacky.quick(m, 'Quick alarm');
+    const d = new Date(Date.now() + m * 6e4);
+    toast(`Alarm set for ${fmtS(d.getHours(), d.getMinutes())}`);
+    render();
+  });
+}
+
+function renderList() {
+  $('#count').textContent = alarms.length ? `${alarms.filter(a => a.enabled).length} on` : '';
+  if (!alarms.length) { $('#list').innerHTML = `<div class="empty"><b>No alarms yet</b>Tap New at the top to add your first one.</div>`; return; }
+  $('#list').innerHTML = alarms.map(a => {
+    const f = fmt(a.hour, a.minute), rep = repeatText(a.days);
+    const bits = [];
+    bits.push(`<b>${esc(a.label || 'Alarm')}</b>`);
+    bits.push(rep || (a.date ? (a.enabled && a.nextAt ? dayWord(a.nextAt) : dateText(a.date) + (a.nextAt || !a.enabled ? '' : ' (passed)')) : a.enabled && a.nextAt ? dayWord(a.nextAt) : 'Once'));
+    if (a.mission && a.mission !== 'none') bits.push(MODES[a.mission]);
+    if (a.snoozeAt) { const s = new Date(a.snoozeAt); bits.push(`<i>snoozed till ${fmtS(s.getHours(), s.getMinutes())}</i>`); }
+    else if (a.enabled && a.skipUntil > Date.now()) bits.push(`<i>skipping ${DAYN[new Date(a.skipUntil).getDay()]}</i>`);
+    return `<div class="alarm ${a.enabled ? '' : 'off'}" data-id="${a.id}"><div class="m"><div class="t"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="d">${bits.join(' · ')}</div></div><div class="sw ${a.enabled ? 'on' : ''}"></div></div>`;
+  }).join('');
+  $('#list').querySelectorAll('.alarm').forEach(el => {
+    const id = el.dataset.id; let lp;
+    el.onpointerdown = () => { lp = setTimeout(() => { lp = null; hap('long'); openMenu(id); }, 480); };
+    el.onpointerup = el.onpointercancel = el.onpointerleave = () => clearTimeout(lp);
+    el.onclick = e => {
+      if (lp === null) { lp = undefined; return; }
+      if (e.target.classList.contains('sw')) return toggle(id);
+      openEdit(alarms.find(a => a.id === id));
+    };
+  });
+}
+
+function toggle(id) {
+  const a = alarms.find(a => a.id === id), on = !a.enabled;
+  hap(on ? 'confirm' : 'tick');
+  const next = +Wacky.setEnabled(id, on);
+  if (on && next) toast(`Rings in ${until(next)}`);
+  render();
+}
+
+function openMenu(id) {
+  const a = alarms.find(a => a.id === id); if (!a) return;
+  const rep = a.days.some(Boolean), skipping = a.skipUntil > Date.now();
+  $('#menuBody').innerHTML = `<div class="who">${fmtS(a.hour, a.minute)} · ${esc(a.label || 'Alarm')}</div>
+    ${a.snoozeAt ? `<button data-a="unsnooze">Cancel snooze</button>` : ''}
+    ${rep && a.enabled ? `<button data-a="skip">${skipping ? 'Don\'t skip next time' : 'Skip next time only'}</button>` : ''}
+    <button data-a="edit">Edit</button><button data-a="dup">Duplicate</button><button data-a="del" class="red">Delete</button>`;
+  $('#menuBody').querySelectorAll('button').forEach(b => b.onclick = () => {
+    closeSheets();
+    const act = b.dataset.a;
+    if (act === 'unsnooze') { Wacky.cancelSnooze(id); toast('Snooze cancelled'); }
+    if (act === 'skip') { Wacky.skipNext(id, !skipping); toast(skipping ? 'Back to normal' : 'Next one skipped'); }
+    if (act === 'dup') { const c = { ...a }; delete c.id; delete c.nextAt; delete c.snoozeAt; c.enabled = false; Wacky.save(JSON.stringify(c)); toast('Copy added (turned off)'); }
+    if (act === 'edit') return setTimeout(() => openEdit(a), 250);
+    if (act === 'del') return remove(a);
+    render();
+  });
+  openSheet('menu');
+}
+function remove(a) {
+  Wacky.remove(a.id); render();
+  toast('Alarm deleted', { label: 'Undo', run: () => { const u = { ...a }; delete u.nextAt; delete u.snoozeAt; Wacky.save(JSON.stringify(u)); render(); } });
+}
+
+/* ---------- sheets ---------- */
+let stack = [];
+function openSheet(id) { $('#' + id).classList.add('on'); $('#scrim').classList.add('on'); if (!stack.includes(id)) stack.push(id); }
+function closeSheets() { if (stack.includes('tones')) closeTones(); if (stack.includes('calSheet')) closeCal(); stack.forEach(id => $('#' + id).classList.remove('on')); stack = []; $('#scrim').classList.remove('on'); }
+window.wackyBack = () => {
+  if (stack.length) { const top = stack[stack.length - 1]; if (top === 'tones') closeTones(); else if (top === 'calSheet') closeCal(); else closeSheets(); return true; }
+  if (page === 'timer' && tEditId) { $('#tCancel').click(); return true; }
+  if (page !== 'alarms') { go('alarms'); return true; }
+  return false;
+};
+
+/* ---------- edit ---------- */
+let ed = null;
+const DEFAULTS = () => ({ hour: 7, minute: 0, days: [false, true, true, true, true, true, false], enabled: true, label: '', sound: 'wacky:sunrise', soundName: 'Sunrise',
+  volume: 100, fade: 0, vibrate: true, snoozeMin: 5, snoozeMax: 3, mission: 'none', level: 1, wakeCheck: false });
+
+function openEdit(a) {
+  hap('tap');
+  ed = a ? JSON.parse(JSON.stringify(a)) : DEFAULTS();
+  $('#editTitle').textContent = a ? 'Edit alarm' : 'New alarm';
+  openSheet('edit');
+  buildPicker(); renderEdit();
+  $('#name').value = ed.label || '';
+  $('#delWrap').innerHTML = a ? `<button class="del" id="delBtn">Delete alarm</button>` : '';
+  if (a) $('#delBtn').onclick = () => { closeSheets(); remove(a); };
+  $('#editBody').scrollTop = 0;
+}
+
+function wheel(el, items, sel, onPick) {
+  el.innerHTML = '<div class="pad"></div>' + items.map(v => `<div>${v}</div>`).join('') + '<div class="pad"></div>';
+  const cells = [...el.children].slice(1, -1);
+  let cur = sel, tm;
+  const mark = () => cells.forEach((c, i) => c.classList.toggle('on', i === cur));
+  el.scrollTop = sel * 56; mark();
+  requestAnimationFrame(() => { el.scrollTop = sel * 56; });
+  el.onscroll = () => {
+    const i = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / 56)));
+    if (i !== cur) { cur = i; mark(); hap('tick'); }
+    clearTimeout(tm); tm = setTimeout(() => onPick(cur), 80);
+  };
+  cells.forEach((c, i) => c.onclick = () => el.scrollTo({ top: i * 56, behavior: 'smooth' }));
+}
+function buildPicker() {
+  const c24 = settings.clock24;
+  $('#ap').style.display = c24 ? 'none' : '';
+  const hours = c24 ? [...Array(24).keys()].map(h => String(h).padStart(2, '0')) : [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  wheel($('#wH'), hours, c24 ? ed.hour : ed.hour % 12, i => { ed.hour = c24 ? i : (i % 12) + (ed.hour >= 12 ? 12 : 0); when(); });
+  wheel($('#wM'), [...Array(60).keys()].map(m => String(m).padStart(2, '0')), ed.minute, i => { ed.minute = i; when(); });
+  const mark = () => $('#ap').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === (ed.hour >= 12 ? 1 : 0)));
+  $('#ap').querySelectorAll('button').forEach(b => b.onclick = () => { hap('tick'); ed.hour = ed.hour % 12 + (+b.dataset.v ? 12 : 0); mark(); when(); });
+  mark(); when();
+}
+function nextOf(a) {
+  const n = new Date(), d = new Date(); d.setHours(a.hour, a.minute, 0, 0);
+  if (a.date && !a.days.some(Boolean)) { const c = dateAt(a); return c > n ? c.getTime() : 0; }
+  for (let i = 0; i < 9; i++) { const c = new Date(d.getTime() + i * 864e5); if (c > n && (!a.days.some(Boolean) || a.days[c.getDay()])) return c.getTime(); }
+  return 0;
+}
+function when() { const t = nextOf(ed); if (!t && ed.date) { $('#when').innerHTML = '<b style="color:var(--red)">That time has already passed.</b> Pick a later time or date.'; return; } $('#when').innerHTML = t ? `Rings <b>${dayWord(t).toLowerCase() === 'today' || dayWord(t) === 'Tomorrow' ? dayWord(t).toLowerCase() : 'on ' + dayWord(t)}</b>, in ${until(t)}` : ''; }
+
+function seg(el, val, pick) { el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v == val); b.onclick = () => { hap('tick'); pick(b.dataset.v); }; }); }
+const HINTS = {
+  none: () => 'Press and hold the button for a moment. Stops your pocket from turning it off.',
+  math: L => `Solve ${L === 3 ? '2 small sums' : 'a small sum'} first (${['like 4 + 7', 'like 23 + 15', 'like 6 × 7'][L - 1]}). Wakes up your brain.`,
+  shake: L => `Shake the phone ${[10, 20, 35][L - 1]} times. Gets you moving.`,
+  type: L => `Type ${['one or two words', 'a short line', 'a sentence'][L - 1]} exactly as shown.`,
+  tap: L => `Tap a moving dot ${[6, 10, 15][L - 1]} times.`,
+};
+function renderEdit() {
+  $('#days').innerHTML = D1.map((d, i) => `<button class="${ed.days[i] ? 'on' : ''}" data-i="${i}">${d}</button>`).join('');
+  $('#days').querySelectorAll('button').forEach(b => b.onclick = () => { hap('tick'); ed.days[+b.dataset.i] = !ed.days[+b.dataset.i]; if (ed.days.some(Boolean)) ed.date = ''; renderEdit(); when(); });
+  if (ed.date) {
+    $('#dateVal').innerHTML = `<b>${dateText(ed.date)}</b>`; $('#dateSub').textContent = 'Rings once on this day';
+    $('#dateArrow').outerHTML = '<button class="clr" id="dateArrow" aria-label="Remove date">×</button>';
+    $('#dateArrow').onclick = e => { e.stopPropagation(); hap('tick'); ed.date = ''; renderEdit(); when(); };
+  } else {
+    $('#dateVal').textContent = ''; $('#dateSub').textContent = 'Ring once on a day you pick from the calendar';
+    $('#dateArrow').outerHTML = '<span class="val" id="dateArrow">›</span>';
+  }
+
+  $('#modes').innerHTML = Object.entries(MODES).map(([k, n]) => `<button data-m="${k}" class="${ed.mission === k ? 'on' : ''}">${n}</button>`).join('');
+  $('#modes').querySelectorAll('button').forEach(b => b.onclick = () => { hap('tick'); ed.mission = b.dataset.m; renderEdit(); });
+  $('#modeHint').textContent = HINTS[ed.mission](ed.level || 1);
+  $('#lvlWrap').style.display = ed.mission === 'none' ? 'none' : '';
+  seg($('#lvl'), ed.level, v => { ed.level = +v; renderEdit(); });
+
+  $('#soundName').textContent = ed.soundName || 'Sunrise';
+  const v = $('#vol'); v.value = ed.volume || 0; volTx();
+  v.oninput = () => { ed.volume = +v.value; volTx(); };
+  v.onchange = () => { if (ed.volume) { Wacky.preview(ed.sound, ed.volume); setTimeout(() => Wacky.stopPreview(), 1800); } };
+  seg($('#fade'), ed.fade, x => { ed.fade = +x; renderEdit(); });
+  $('#vib').classList.toggle('on', !!ed.vibrate);
+  $('#wc').classList.toggle('on', !!ed.wakeCheck);
+  seg($('#snz'), ed.snoozeMin, x => { ed.snoozeMin = +x; renderEdit(); });
+  seg($('#snzMax'), ed.snoozeMax, x => { ed.snoozeMax = +x; renderEdit(); });
+}
+/* ---------- calendar ---------- */
+const MONTHL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function dateAt(a) { const [y, m, d] = a.date.split('-').map(Number); return new Date(y, m - 1, d, a.hour, a.minute); }
+function dateText(s) {
+  const [y, m, d] = s.split('-').map(Number), dt = new Date(y, m - 1, d);
+  return DAYN[dt.getDay()] + ', ' + d + ' ' + MONTHS[m - 1] + (y !== new Date().getFullYear() ? ' ' + y : '');
+}
+let calMonth = null;
+function openCal() {
+  hap('tap');
+  const base = ed.date ? dateAt(ed) : new Date();
+  calMonth = new Date(base.getFullYear(), base.getMonth(), 1);
+  drawCal(); openSheet('calSheet');
+}
+function closeCal() { $('#calSheet').classList.remove('on'); stack = stack.filter(s => s !== 'calSheet'); }
+function drawCal() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  const first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
+  const atStart = y === today.getFullYear() && m === today.getMonth();
+  // today is only pickable if the alarm time is still ahead today
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes(), todayOk = ed.hour * 60 + ed.minute > nowMin;
+  let cells = '';
+  for (let i = 0; i < first; i++) cells += '<span></span>';
+  for (let d = 1; d <= n; d++) {
+    const dt = new Date(y, m, d), s = iso(dt), past = dt < today || (+dt === +today && !todayOk);
+    cells += `<button data-d="${s}" class="${+dt === +today ? 'today' : ''} ${ed.date === s ? 'on' : ''}" ${past ? 'disabled' : ''}>${d}</button>`;
+  }
+  const tm = new Date(today.getTime() + 864e5), nw = new Date(today.getTime() + 7 * 864e5);
+  $('#calBody').innerHTML = `
+    <div class="mh"><button id="calPrev" ${atStart ? 'disabled' : ''} aria-label="Previous month">‹</button><b>${MONTHL[m]} ${y}</b><button id="calNext" aria-label="Next month">›</button></div>
+    <div class="wk">${D1.map(d => `<span>${d}</span>`).join('')}</div>
+    <div class="grid">${cells}</div>
+    <div class="jump"><button data-d="${iso(todayOk ? today : tm)}">${todayOk ? 'Today' : 'Tomorrow'}</button><button data-d="${iso(todayOk ? tm : new Date(today.getTime() + 2 * 864e5))}">${todayOk ? 'Tomorrow' : DAYN[new Date(today.getTime() + 2 * 864e5).getDay()]}</button><button data-d="${iso(nw)}">In a week</button></div>
+    <div class="note">The alarm rings at ${fmtS(ed.hour, ed.minute)} on the day you pick, then turns itself off.</div>`;
+  $('#calPrev').onclick = () => { hap('tick'); calMonth = new Date(y, m - 1, 1); drawCal(); };
+  $('#calNext').onclick = () => { hap('tick'); calMonth = new Date(y, m + 1, 1); drawCal(); };
+  $('#calBody').querySelectorAll('button[data-d]').forEach(b => b.onclick = () => {
+    hap('confirm'); ed.date = b.dataset.d; ed.days = ed.days.map(() => false);
+    closeCal(); renderEdit(); when();
+  });
+}
+
+function volTx() { const v = ed.volume || 0; $('#vol').style.setProperty('--p', v + '%'); $('#volTx').textContent = v ? v + '%' : 'Phone setting'; }
+function flip(f) { hap('tick'); ed[f] = !ed[f]; renderEdit(); }
+
+function saveEdit() {
+  if (ed.date && !ed.days.some(Boolean) && !nextOf(ed)) { hap('long'); toast('That time has already passed. Pick a later date.'); return; }
+  ed.label = $('#name').value.trim(); ed.enabled = true;
+  delete ed.nextAt; delete ed.snoozeAt;
+  const next = +Wacky.save(JSON.stringify(ed));
+  hap('confirm'); closeSheets(); render();
+  if (next) toast(`Alarm set. Rings in ${until(next)}`);
+}
+
+/* ---------- sounds ---------- */
+let tgt = null;   // what the sound list is choosing for: the alarm being edited, or the new timer
+function openTones(target) {
+  tgt = target || ed;
+  const list = JSON.parse(Wacky.tones());
+  if (tgt.sound && !list.some(t => t.uri === tgt.sound)) list.push({ uri: tgt.sound, name: tgt.soundName, group: 'Yours' });
+  const groups = {}; list.forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
+  let html = '';
+  for (const [g, ts] of Object.entries(groups)) {
+    html += `<div class="sec">${g === 'Wacky' ? 'Wacky sounds' : g === 'Phone' ? 'Phone sounds' : 'Your music'}</div><div class="box">`;
+    html += ts.map(t => `<div class="tone ${t.uri === tgt.sound ? 'on' : ''}" data-u="${esc(t.uri)}" data-n="${esc(t.name)}"><b>${esc(t.name)}</b><span class="ck"></span></div>`).join('') + '</div>';
+  }
+  html += `<div class="sec">Your music</div><div class="box"><div class="tone" id="pick"><b>Choose a song…</b><span class="val">›</span></div></div>`;
+  $('#toneList').innerHTML = html;
+  $('#toneList').querySelectorAll('.tone[data-u]').forEach(el => el.onclick = () => pickTone(el.dataset.u, el.dataset.n));
+  $('#pick').onclick = () => Wacky.pickTone();
+  openSheet('tones');
+}
+function pickTone(uri, name) {
+  hap('tick'); tgt.sound = uri; tgt.soundName = name;
+  $('#toneList').querySelectorAll('.tone[data-u]').forEach(t => t.classList.toggle('on', t.dataset.u === uri));
+  Wacky.preview(uri, tgt.volume || 70);
+  soundLabels();
+}
+function soundLabels() { if (ed) $('#soundName').textContent = ed.soundName; $('#tSound').textContent = td.soundName; }
+function closeTones() {
+  Wacky.stopPreview(); $('#tones').classList.remove('on'); stack = stack.filter(s => s !== 'tones'); soundLabels();
+  if (tgt === td) { saveDraft(); if (!stack.length) $('#scrim').classList.remove('on'); }
+}
+window.wackyTonePicked = j => { const t = JSON.parse(j); openTones(tgt); pickTone(t.uri, t.name); };
+
+/* ---------- timer ---------- */
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+const TD0 = { label: '', total: 300, sound: 'wacky:chimes', soundName: 'Temple chimes', vibrate: true, ringFor: 60, repeat: false };
+let td = Object.assign({}, TD0, JSON.parse(store.getItem('tdraft') || '{}'));   // the "new timer" form remembers your last choices
+let tEditId = '', timers = [];
+const saveDraft = () => store.setItem('tdraft', JSON.stringify({ ...td, label: '', id: undefined }));
+
+function dur(sec) {   // 90 -> "1:30", 3700 -> "1:01:40"
+  sec = Math.max(0, Math.ceil(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+}
+function durWords(sec) {   // 300 -> "5 min", 5400 -> "1 h 30 min", 45 -> "45 sec"
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60, o = [];
+  if (h) o.push(h + ' h'); if (m) o.push(m + ' min'); if (s && !h) o.push(s + ' sec');
+  return o.join(' ') || '0 sec';
+}
+const leftMs = t => t.state === 'running' ? t.endAt - Date.now() : t.left;
+
+function renderTimers() {
+  timers = JSON.parse(Wacky.timers());
+  const w = $('#tWrap');
+  if (!timers.length) { w.innerHTML = ''; }
+  else w.innerHTML = `<div class="tlist">${timers.map(t => `
+    <div class="tcard ${t.state}" data-id="${t.id}">
+      <button class="tplay" data-a="play" aria-label="${t.state === 'running' ? 'Pause' : 'Start'}"><svg class="r" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="29" fill="none" stroke-width="5"/><circle class="fg" cx="32" cy="32" r="29" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="182.2"/></svg><i>${t.state === 'running' ? PAUSE : PLAY}</i></button>
+      <div class="tm"><small>${esc(t.label || durWords(t.total))}${t.repeat ? ' · repeats' : ''}${t.state === 'paused' ? ' · paused' : ''}</small><b class="big" data-left></b></div>
+      <div class="tact">${t.state !== 'idle' ? '<button data-a="add">+1 min</button>' : ''}<button class="more" data-a="more" aria-label="More">⋯</button></div>
+    </div>`).join('')}</div><div class="label" style="margin-bottom:0"></div>`;
+  w.querySelectorAll('.tcard').forEach(c => c.querySelectorAll('[data-a]').forEach(b => b.onclick = () => timerAct(c.dataset.id, b.dataset.a)));
+  tickTimers();
+  $('#tNewLabel').textContent = tEditId ? 'Edit timer' : timers.length ? 'Another timer' : 'New timer';
+}
+function tickTimers() {
+  document.querySelectorAll('.tcard').forEach(c => {
+    const t = timers.find(x => x.id === c.dataset.id); if (!t) return;
+    const l = Math.max(0, leftMs(t));
+    c.querySelector('[data-left]').textContent = dur(l / 1000);
+    c.querySelector('.fg').style.strokeDashoffset = 182.2 * (1 - l / (t.total * 1000));
+  });
+}
+setInterval(() => { if (page === 'timer' && timers.some(t => t.state === 'running')) {
+  if (timers.some(t => t.state === 'running' && t.endAt < Date.now() - 1500)) renderTimers(); else tickTimers(); } }, 250);
+
+function timerAct(id, a) {
+  const t = timers.find(x => x.id === id); if (!t) return;
+  hap(a === 'play' ? 'confirm' : 'tick');
+  if (a === 'play') t.state === 'running' ? Wacky.timerPause(id) : Wacky.timerStart(id);
+  else if (a === 'add') Wacky.timerAdd(id, 60);
+  else if (a === 'more') {
+    $('#menuBody').innerHTML = `<div class="who">${esc(t.label || 'Timer')} · ${durWords(t.total)}</div>
+      ${t.state !== 'idle' ? '<button data-m="reset">Reset to ' + dur(t.total) + '</button>' : ''}
+      ${t.state !== 'idle' ? '<button data-m="add5">Add 5 minutes</button>' : ''}
+      <button data-m="edit">Change it</button><button data-m="del" class="red">Delete timer</button>`;
+    $('#menuBody').querySelectorAll('button').forEach(b => b.onclick = () => {
+      closeSheets(); const m = b.dataset.m;
+      if (m === 'reset') Wacky.timerReset(id);
+      if (m === 'add5') Wacky.timerAdd(id, 300);
+      if (m === 'edit') { tEditId = id; td = { ...TD0, ...t }; buildTimerForm(); $('#p-timer').scrollTo({ top: $('#tNewLabel').offsetTop - 20, behavior: 'smooth' }); }
+      if (m === 'del') { Wacky.timerDelete(id); toast('Timer deleted', { label: 'Undo', run: () => { Wacky.timerSave(JSON.stringify(t), false); renderTimers(); } }); }
+      renderTimers();
+    });
+    openSheet('menu'); return;
+  }
+  renderTimers();
+}
+
+let tCols = {};
+function setPick(sec) {
+  td.total = sec;
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  [['tH', h], ['tM', m], ['tS', s]].forEach(([k, v]) => { $('#' + k).scrollTo({ top: v * 56, behavior: 'smooth' }); });
+}
+function buildTimerForm() {
+  const two = n => [...Array(n).keys()].map(v => String(v).padStart(2, '0'));
+  let h = Math.floor(td.total / 3600), m = Math.floor(td.total % 3600 / 60), s = td.total % 60;
+  const upd = () => { td.total = h * 3600 + m * 60 + s; };
+  wheel($('#tH'), two(24), h, i => { h = i; upd(); });
+  wheel($('#tM'), two(60), m, i => { m = i; upd(); });
+  wheel($('#tS'), two(60), s, i => { s = i; upd(); });
+  $('#tQuick').innerHTML = [60, 180, 300, 600, 900, 1800, 3600].map(v => `<button data-s="${v}">${durWords(v)}</button>`).join('');
+  $('#tQuick').querySelectorAll('button').forEach(b => b.onclick = () => { hap('tick'); h = 0; m = Math.floor(+b.dataset.s / 60) % 60; s = 0; if (+b.dataset.s === 3600) { h = 1; m = 0; } upd(); setPick(td.total); });
+  renderPresets(v => { h = Math.floor(v / 3600); m = Math.floor(v % 3600 / 60); s = v % 60; upd(); setPick(v); });
+  $('#tName').value = td.label || '';
+  $('#tName').oninput = () => td.label = $('#tName').value.trim();
+  $('#tSound').textContent = td.soundName;
+  seg($('#tRing'), td.ringFor, v => { td.ringFor = +v; saveDraft(); buildTimerForm(); });
+  $('#tRep').classList.toggle('on', !!td.repeat);
+  $('#tVib').classList.toggle('on', !!td.vibrate);
+  $('#tEditing').innerHTML = tEditId ? `<div class="editing"><span>Changing <b>${esc(td.label || 'timer')}</b></span><button id="tCancel">Cancel</button></div>` : '';
+  if (tEditId) $('#tCancel').onclick = () => { tEditId = ''; td = Object.assign({}, TD0, JSON.parse(store.getItem('tdraft') || '{}')); buildTimerForm(); renderTimers(); };
+  $('#tGo').textContent = tEditId ? 'Save and start' : 'Start';
+}
+function tFlip(k) { hap('tick'); td[k] = !td[k]; saveDraft(); $('#tRep').classList.toggle('on', !!td.repeat); $('#tVib').classList.toggle('on', !!td.vibrate); }
+
+function renderPresets(pick) {
+  const ps = JSON.parse(Wacky.timerPresets());
+  $('#tPresets').innerHTML = ps.map((p, i) => `<button data-i="${i}">${esc(p.label)}<small>${dur(p.sec)}</small></button>`).join('') + `<button class="add" id="tSaveP">+ Save this</button>`;
+  $('#tPresets').querySelectorAll('button[data-i]').forEach(b => {
+    let lp, long = false;
+    b.onpointerdown = () => { long = false; lp = setTimeout(() => { long = true; hap('long');
+      const p = ps[+b.dataset.i]; ps.splice(+b.dataset.i, 1); Wacky.timerPresetsSave(JSON.stringify(ps)); renderPresets(pick);
+      toast(`Removed ${p.label}`, { label: 'Undo', run: () => { ps.splice(+b.dataset.i, 0, p); Wacky.timerPresetsSave(JSON.stringify(ps)); renderPresets(pick); } }); }, 550); };
+    b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(lp);
+    b.onclick = () => { if (long) return; hap('tick'); const p = ps[+b.dataset.i]; td.label = p.label; $('#tName').value = p.label; pick(p.sec); };
+  });
+  $('#tSaveP').onclick = () => {
+    if (!td.total) return toast('Pick a time first');
+    const label = td.label || durWords(td.total);
+    if (ps.some(p => p.label === label && p.sec === td.total)) return toast('Already saved');
+    ps.push({ label, sec: td.total }); Wacky.timerPresetsSave(JSON.stringify(ps)); hap('confirm'); renderPresets(pick);
+    toast(`Saved "${label}"`);
+  };
+}
+
+$('#tGo').onclick = () => {
+  if (!td.total) { toast('Pick a time first'); return; }
+  hap('confirm');
+  const t = { ...td, label: ($('#tName').value || '').trim() };
+  if (tEditId) t.id = tEditId; else delete t.id;
+  Wacky.timerSave(JSON.stringify(t), true);
+  saveDraft();
+  toast(`${t.label || 'Timer'} started · ends at ${(d => fmtS(d.getHours(), d.getMinutes()))(new Date(Date.now() + t.total * 1000))}`);
+  tEditId = ''; td.label = ''; $('#tName').value = '';
+  buildTimerForm(); renderTimers();
+  $('#p-timer').scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+/* ---------- check ---------- */
+function checks() {
+  const r = JSON.parse(Wacky.readiness());
+  const list = [
+    { k: 'notifications', ok: r.notifications, t: 'Notifications', d: 'Needed to show the alarm when it rings.' },
+    { k: 'fullScreen', ok: r.fullScreen, t: 'Show on lock screen', d: 'Lets the alarm turn the screen on and appear over the lock screen.' },
+    { k: 'exact', ok: r.exact, t: 'Alarms & reminders', d: 'Makes it ring at the exact minute, not a few minutes late.' },
+    { k: 'battery', ok: r.battery, t: 'Battery: Unrestricted', d: 'Stops battery saver from closing Wacky overnight.' },
+    { k: 'volume', ok: r.volume >= 50, soft: true, t: `Alarm volume: ${r.volume}%`, d: r.volume >= 50 ? 'Loud enough to wake you.' : `It's low. Wacky raises it to ${settings.minVolume}% while ringing, or turn it up now.` },
+  ];
+  if (r.dndBlocks) list.push({ k: 'dnd', ok: false, t: 'Do Not Disturb', d: 'It is set to block alarms. Allow alarms in Do Not Disturb.' });
+  if (r.autostartBrand) list.push({ k: 'autostart', ok: null, t: `${r.brand} phones: Autostart`, d: 'Your phone brand can block apps in the background. Turn on Autostart for Wacky in App info.' });
+  return { r, list };
+}
+function badge() {
+  const bad = checks().list.filter(c => c.ok === false && !c.soft).length;
+  document.querySelector('nav button[data-p="check"]').classList.toggle('alert', bad > 0);
+}
+function renderCheck() {
+  const { list } = checks(), counted = list.filter(c => c.ok !== null), good = counted.filter(c => c.ok).length;
+  $('#progress').innerHTML = `<div class="row1"><b class="big">${good} of ${counted.length}</b><span>${good === counted.length ? 'All set' : 'ready'}</span></div><div class="bar"><i style="width:${good / counted.length * 100}%"></i></div>`;
+  $('#checks').innerHTML = list.map(c => `<div class="item" data-k="${c.k}"><div class="tx"><b>${c.t}</b><small>${c.d}</small></div>
+    ${c.ok ? '<span class="ok">✓</span>' : c.k === 'volume' ? '<span class="fix soft">Turn up</span>' : c.ok === null ? '<span class="fix soft">Open</span>' : '<span class="fix">Fix</span>'}</div>`).join('');
+  $('#checks').querySelectorAll('.item').forEach(row => row.onclick = () => {
+    const k = row.dataset.k, c = list.find(c => c.k === k); if (c.ok) return;
+    hap('tap');
+    if (k === 'volume') { Wacky.setAlarmVolume(Math.max(80, settings.minVolume)); toast('Alarm volume turned up'); return setTimeout(renderCheck, 200); }
+    Wacky.fix(k);
+  });
+  badge();
+}
+function testAlarm() { hap('confirm'); Wacky.test(10); toast('Test alarm in 10 seconds. Lock your phone.'); }
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  settings = JSON.parse(Wacky.settings());
+  const h = JSON.parse(Wacky.history()).filter(e => e.event === 'up' || e.event === 'missed'), ups = h.filter(e => e.event === 'up');
+  let streak = 0; for (let i = h.length - 1; i >= 0; i--) { if (h[i].event === 'up' && !h[i].snoozes) streak++; else break; }
+  const wk = ups.filter(e => e.at > Date.now() - 7 * 864e5), snz = wk.reduce((s, e) => s + (e.snoozes || 0), 0);
+  let avg = '–'; if (wk.length) { const mm = wk.map(e => { const d = new Date(e.at); return d.getHours() * 60 + d.getMinutes(); }); const m = Math.round(mm.reduce((a, b) => a + b, 0) / mm.length); avg = fmt(Math.floor(m / 60), m % 60).t; }
+  $('#stats').innerHTML = `<div><b class="big">${streak}</b><small>days up without snoozing</small></div><div><b class="big">${avg}</b><small>usual wake-up time</small></div><div><b class="big">${snz}</b><small>snoozes this week</small></div>`;
+  let w = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    const e = h.filter(x => x.at >= d.getTime() && x.at < d.getTime() + 864e5), up = e.find(x => x.event === 'up'), missed = e.some(x => x.event === 'missed');
+    w += `<div><i class="${up ? (up.snoozes ? 'sn' : 'ok2') : missed ? 'mi' : ''}"></i>${D1[d.getDay()]}</div>`;
+  }
+  $('#week').innerHTML = w;
+
+  $('#setBox').innerHTML = `
+    <div class="row" data-k="speaker"><div class="tx"><b>Always use phone speaker</b><small>Rings out loud even when earphones or Bluetooth are connected.</small></div><div class="sw ${settings.speaker ? 'on' : ''}"></div></div>
+    <div class="blockrow"><div class="top">Lowest alarm volume <span id="mvTx">${settings.minVolume}%</span></div><input type="range" id="mv" min="20" max="100" step="5" value="${settings.minVolume}">
+      <div class="hint" style="margin:2px 0 0">If your phone's alarm volume is lower, Wacky raises it while ringing.</div></div>
+    <div class="blockrow"><div class="top">If nobody turns it off</div><div class="seg" id="auto"><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="30">30 min</button></div>
+      <div class="hint" style="margin:8px 0 0">After this long it snoozes by itself.</div></div>
+    <div class="row" data-k="clock24"><div class="tx"><b>24-hour time</b></div><div class="sw ${settings.clock24 ? 'on' : ''}"></div></div>`;
+  $('#setBox').querySelectorAll('.row').forEach(r => r.onclick = () => { hap('tick'); settings[r.dataset.k] = !settings[r.dataset.k]; Wacky.saveSettings(JSON.stringify(settings)); renderSettings(); render(); });
+  const mv = $('#mv'), paint = () => { mv.style.setProperty('--p', ((mv.value - 20) / .8) + '%'); $('#mvTx').textContent = mv.value + '%'; };
+  paint(); mv.oninput = () => { settings.minVolume = +mv.value; paint(); }; mv.onchange = () => Wacky.saveSettings(JSON.stringify(settings));
+  seg($('#auto'), settings.autoSnoozeMin, v => { settings.autoSnoozeMin = +v; Wacky.saveSettings(JSON.stringify(settings)); renderSettings(); });
+  seg($('#themeSeg'), settings.theme, v => { settings.theme = v; Wacky.saveSettings(JSON.stringify(settings)); applyTheme(); renderSettings(); });
+  $('#ver').textContent = 'Version ' + Wacky.appVersion();
+}
+
+/* ---------- start ---------- */
+window.wackyRefresh = () => { render(); if (page === 'check') renderCheck(); if (page === 'settings') renderSettings(); if (page === 'timer') renderTimers(); };
+setInterval(() => { if (nextAt) renderNext(); }, 20000);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+applyTheme(); render();
+
+/* ---------- the clock: hands, ringing ---------- */
+// Point the hands at a time. Hands only ever move forward, so they never
+// sweep backwards at the top of the hour. extra = whole turns to spin first.
+function setHands(svg, d, extra) {
+  const hr = (d.getHours() % 12) * 30 + d.getMinutes() * 0.5, mn = d.getMinutes() * 6 + d.getSeconds() * 0.1;
+  const fwd = (now, want) => { let v = want; while (v < now) v += 360; return v; };
+  svg._hr = fwd(svg._hr ?? 306, hr) + (extra ? 360 : 0);
+  svg._mn = fwd(svg._mn ?? 50, mn) + (extra || 0) * 360;
+  svg.querySelector('.hr').style.transform = `rotate(${svg._hr}deg)`;
+  svg.querySelector('.mn').style.transform = `rotate(${svg._mn}deg)`;
+}
+function ringClock(svg, buzz) {
+  svg.classList.remove('ringing'); void svg.getBoundingClientRect(); svg.classList.add('ringing');
+  clearTimeout(svg._rt); svg._rt = setTimeout(() => svg.classList.remove('ringing'), 850);
+  if (buzz) [0, 130, 260, 390, 520].forEach(t => setTimeout(() => hap('tick'), t));
+}
+
+const logo = $('#logo');
+logo.innerHTML = clockSvg();
+const logoCk = logo.querySelector('.ck');
+logoCk.querySelectorAll('.hand').forEach(h => h.style.transition = 'none');
+setHands(logoCk, new Date());
+requestAnimationFrame(() => logoCk.querySelectorAll('.hand').forEach(h => h.style.transition = ''));
+setInterval(() => setHands(logoCk, new Date()), 15000);
+logo.onclick = () => {
+  ringClock(logoCk, true);
+  toast(nextAt ? `Next alarm rings in ${until(nextAt)}` : 'No alarms are on');
+};
+
+/* ---------- opening ---------- */
+let splashDone = () => {};
+(function splash() {
+  const sp = $('#splash'), ck = sp.querySelector('.ck');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const timers = [], T = (f, ms) => timers.push(setTimeout(f, ms));
+  let leaving = false;
+  const ripple = () => { sp.classList.remove('rip-on'); void sp.offsetWidth; sp.classList.add('rip-on'); };
+  const leave = () => {
+    if (leaving) return; leaving = true; timers.forEach(clearTimeout);
+    sp.classList.add('words');
+    // shrink the red screen and the clock into the logo at the top
+    const r = logo.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    const ok = r.width > 0 && page === 'alarms';
+    const cx = ok ? r.left + r.width / 2 : vw / 2, cy = ok ? r.top + r.height / 2 : vh / 2;
+    sp.classList.add('leave');
+    // the red fades away while the clock glides into the logo (or just shrinks away if the logo isn't on screen)
+    $('#sstage').style.transform = ok ? `translate(${cx - vw / 2}px, ${cy - vh / 2}px) scale(${64 / 240})` : 'scale(.4)';
+    if (!ok) $('#sstage').style.opacity = 0;
+    setTimeout(() => {
+      sp.classList.add('out'); applyTheme();
+      if (ok) ringClock(logoCk);
+      setTimeout(() => sp.remove(), 200);
+    }, 560);
+  };
+  splashDone = leave;
+  ck.onclick = e => { e.stopPropagation(); if (leaving) return; ringClock(ck, true); ripple(); };
+  sp.onclick = leave;
+  if (still) { setHands(ck, new Date()); sp.classList.add('up', 'words'); T(leave, 900); }
+  else {
+    T(() => setHands(ck, new Date(), 2), 60);          // hands spin round to the real time
+    T(() => { ringClock(ck, true); ripple(); }, 280);   // ring!
+    T(() => sp.classList.add('up'), 1000);               // clock lifts…
+    T(() => sp.classList.add('words'), 1100);            // …and the name pops in
+    T(leave, 2400);
+  }
+  // First launch: if the phone could block alarms, show the Check tab
+  if (!store.getItem('seenCheck')) { store.setItem('seenCheck', '1'); if (checks().list.some(c => c.ok === false && !c.soft)) setTimeout(() => go('check'), 3500); }
+})();
+
+// Long-press shortcuts on the app icon (Android already did the work)
+window.wackyShortcut = (what, n) => {
+  splashDone(); render();
+  setTimeout(() => {
+    if (what === 'quick') { const d = new Date(Date.now() + n * 6e4); toast(`Alarm set for ${fmtS(d.getHours(), d.getMinutes())}`); }
+    else if (what === 'test') toast(`Test alarm rings in ${n} seconds. Lock the phone to try it.`);
+    else if (what === 'new') openEdit();
+    else if (what === 'timers') go('timer');
+  }, 700);
+};
+</script>
+<script src="web-after.js"></script>
+<script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
+</body>
+</html>

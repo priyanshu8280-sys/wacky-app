@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wacky</title>
+<meta name="theme-color" content="#141210">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<script>if (innerWidth < 700) location.replace('./?app' + location.search.replace(/^\?/, '&'));</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(1200px 700px at 50% 20%,#2A1A15 0%,#141210 60%);color:#F4F1EA;font-family:Roboto,"Segoe UI",system-ui,sans-serif;
+  display:grid;place-items:center}
+@media (prefers-color-scheme: light){body{background:radial-gradient(1200px 700px at 50% 20%,#FFE6E0 0%,#EDE8DE 65%);color:#161412}}
+#stage{display:flex;flex-direction:column;align-items:center;gap:18px;transform-origin:center center}
+/* the phone: thin bezel, rounded screen, side buttons */
+.phone{position:relative;width:412px;height:868px;padding:11px;border-radius:52px;background:#0B0A09;
+  box-shadow:0 0 0 1.5px #3A3530 inset,0 0 0 2px #1C1917,0 40px 80px -20px rgba(0,0,0,.55),0 18px 36px -18px rgba(0,0,0,.5)}
+.phone::before,.phone::after{content:"";position:absolute;right:-4px;width:4px;border-radius:0 3px 3px 0;background:#2A2622}
+.phone::before{top:170px;height:70px}.phone::after{top:262px;height:110px}
+.screen{position:relative;width:390px;height:846px;border-radius:42px;overflow:hidden;background:#141210}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+/* Android status bar, drawn over the top of the app */
+.sb{position:absolute;left:0;right:0;top:0;height:30px;padding:0 26px 0 28px;display:flex;align-items:center;justify-content:space-between;
+  font:500 13.5px/1 Roboto,"Segoe UI",system-ui,sans-serif;color:#fff;pointer-events:none;z-index:2;transition:color .3s}
+.sb.dk{color:#161412}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.sb svg{width:15px;height:15px;fill:currentColor}
+.cam{position:absolute;top:10px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#000;box-shadow:0 0 0 2px #151311;z-index:3}
+.nav{position:absolute;left:50%;bottom:7px;width:108px;height:4px;margin-left:-54px;border-radius:4px;background:currentColor;opacity:.55;pointer-events:none;z-index:2}
+.cap{font-size:13.5px;opacity:.7;text-align:center}
+.cap a{color:inherit;font-weight:600}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="phone">
+    <div class="screen" id="screen">
+      <iframe id="app" title="Wacky" allow="autoplay; screen-wake-lock" src=""></iframe>
+      <div class="sb" id="sb"><span id="clk"></span><span class="ic">
+        <svg viewBox="0 0 16 16"><path d="M1 13h2v2H1zM5 10h2v5H5zM9 7h2v8H9zM13 3h2v12h-2z"/></svg>
+        <svg viewBox="0 0 16 16"><path d="M8 13.5 1 6a10 10 0 0 1 14 0z"/></svg>
+        <svg viewBox="0 0 16 16"><rect x="4.5" y="1.5" width="7" height="13" rx="1.6"/></svg></span></div>
+      <div class="cam"></div>
+      <div class="nav" id="nav"></div>
+    </div>
+  </div>
+  <div class="cap">Wacky rings while this page is open. On your phone, open this link and add it to your home screen.</div>
+</div>
+<script>
+const app = document.getElementById('app'), sb = document.getElementById('sb'), nav = document.getElementById('nav');
+app.src = './?app' + location.search.replace(/^\?/, '&');
+// Fit the phone to the window
+function fit() { const s = Math.min(1, (innerHeight - 70) / 868, (innerWidth - 32) / 412); document.getElementById('stage').style.transform = `scale(${s})`; }
+addEventListener('resize', () => { if (innerWidth < 700) location.replace(app.contentWindow.location.href); else fit(); }); fit();
+// Clock
+function clk() { const d = new Date(); let h = d.getHours(); const c24 = (() => { try { return JSON.parse(localStorage.getItem('wacky.settings') || '{}').clock24; } catch (e) { return false; } })();
+  document.getElementById('clk').textContent = c24 ? String(h).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : ((h + 11) % 12 + 1) + ':' + String(d.getMinutes()).padStart(2, '0'); }
+clk(); setInterval(clk, 5000);
+// Status bar text follows the app: dark text on light screens, white on dark or red ones
+function lum(c) { const m = String(c).match(/\d+(\.\d+)?/g); if (!m) return 0; const [r, g, b] = m.map(Number); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
+setInterval(() => {
+  try {
+    const d = app.contentDocument; if (!d || !d.body) return;
+    const ring = d.querySelector('body > iframe'), sp = d.getElementById('splash');
+    let bg = ring ? '#141210' : sp && !sp.classList.contains('out') ? '#FF4D2E' : getComputedStyle(d.body).backgroundColor;
+    const light = lum(bg.startsWith('#') ? 'rgb(' + [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16)).join(',') + ')' : bg) > .6;
+    sb.classList.toggle('dk', light); nav.style.color = light ? '#161412' : '#fff';
+    document.title = d.title || 'Wacky';
+  } catch (e) {}
+}, 300);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
