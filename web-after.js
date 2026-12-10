@@ -62,6 +62,27 @@
   // Settings: "Look" goes on the left, under your mornings
   const sl = q('#p-settings .colL'), sr = q('#p-settings .colR');
   if (sl && sr) { const look = [...sr.children].find(k => k.classList.contains('label') && /Look/.test(k.textContent)); if (look) { sl.append(look, q('#themeSeg')); } }
+  // Alarms: sleep and the morning routine sit on the left, under the quick alarms
+  const al = q('#p-alarms .colL'); if (al) al.append(q('#sleepLbl'), q('#sleep'), q('#mornLbl'), q('#morning'));
+
+  // Bedtime reminder in the browser: a notification while Wacky is open (or installed and running)
+  setInterval(async () => {
+    try {
+      const st = JSON.parse(Wacky.settings()); if (!st.bedtime) return;
+      const wake = JSON.parse(Wacky.alarms()).filter(a => a.enabled && a.nextAt).map(a => a.nextAt).sort((x, y) => x - y)[0]; if (!wake) return;
+      const bed = wake - (st.sleepGoal || 480) * 6e4, at = bed - (st.bedRemind || 30) * 6e4, now = Date.now();
+      if (now < at || now > bed || localStorage.getItem('wacky.bedNudged') === String(wake)) return;
+      localStorage.setItem('wacky.bedNudged', String(wake));
+      const d = new Date(bed), w = new Date(wake), f = x => x.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: !st.clock24 });
+      const title = 'Bedtime in ' + Math.max(1, Math.round((bed - now) / 6e4)) + ' min', body = `Sleep by ${f(d)} to be rested for your ${f(w)} alarm.`;
+      toast(title + '. ' + body);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const reg = await navigator.serviceWorker?.getRegistration();
+        const o = { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'bedtime' };
+        if (reg) reg.showNotification(title, o); else new Notification(title, o);
+      }
+    } catch (e) {}
+  }, 30000);
 
   badge();
 })();

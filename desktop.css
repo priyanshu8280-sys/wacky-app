@@ -56,3 +56,10 @@
   button, .row, .item, .naps button { cursor: pointer; }
 }
 @media (min-width: 900px) and (max-height: 640px) { .page { padding-top: 22px; } }
+
+/* Phones: the alarms list stays near the top; sleep and the morning routine come after it */
+@media (max-width:899px){
+  #p-alarms .cols{display:flex;flex-direction:column}
+  #p-alarms .colL,#p-alarms .colR{display:contents}
+  #sleepLbl,#sleep,#mornLbl,#morning{order:2}
+}

@@ -3,7 +3,7 @@
  * (in front or in the background); a browser can't wake a closed web page. */
 (() => {
   if (window.__leaving) return;
-  const VERSION = '1.4.0';
+  const VERSION = '1.5.0';
   const P = 'wacky.';
   const L = (k, d) => { try { const v = JSON.parse(localStorage.getItem(P + k)); return v ?? d; } catch (e) { return d; } };
   const S = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
