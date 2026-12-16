@@ -3,7 +3,7 @@
  * (in front or in the background); a browser can't wake a closed web page. */
 (() => {
   if (window.__leaving) return;
-  const VERSION = '1.6.0';
+  const VERSION = '1.6.1';
   const P = 'wacky.';
   const L = (k, d) => { try { const v = JSON.parse(localStorage.getItem(P + k)); return v ?? d; } catch (e) { return d; } };
   const S = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
@@ -364,7 +364,9 @@
   let hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
   navigator.serviceWorker && navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) { hadController = true; return; }
-    const reload = () => ring ? setTimeout(reload, 5000) : (top === self ? location.reload() : parent.location.reload());
-    reload();
+    // Wait for a quiet moment: not while ringing, editing or typing (the update would throw that away)
+    const busy = () => ring || (typeof stack !== 'undefined' && stack.length) || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));
+    const reload = () => busy() && !document.hidden ? setTimeout(reload, 4000) : (top === self ? location.reload() : parent.location.reload());
+    if (document.hidden || !busy()) reload(); else setTimeout(reload, 4000);
   });
 })();

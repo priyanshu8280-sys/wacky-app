@@ -74,6 +74,7 @@ input{font:inherit;color:inherit;user-select:text;-webkit-user-select:text}
 :root.dark .sw:not(.on)::after{background:var(--ink3)}
 
 /* bottom bar */
+.topbar{position:fixed;z-index:6;left:0;right:0;top:0;height:calc(var(--sat) + 10px);background:linear-gradient(var(--bg) calc(100% - 12px),transparent);pointer-events:none}
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;padding:8px 18px calc(var(--sab) + 8px);background:var(--bg);border-top:1.5px solid var(--line)}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:12px;font-weight:600;color:var(--ink3);position:relative}
 nav button svg{width:24px;height:24px}
@@ -175,6 +176,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-height:94%;display:flex;flex-direction:column;background:var(--bg);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1)}
 .sheet.on{transform:none}
+.sheet,.scrim{will-change:transform,opacity;backface-visibility:hidden}
+nav{contain:layout paint}
 .sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:10px auto 0;flex:none}
 .sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 6px;flex:none}
 .sheet .hd b{font-size:17px;font-weight:700}
@@ -232,38 +235,55 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .menu button{width:100%;text-align:left;padding:16px;border-radius:14px;font-size:16px;font-weight:600}
 .menu button:active{background:var(--soft)}
 .menu button.red{color:var(--red)}
-/* daybeat: the day's plan, each block with its own alarm */
-.daybeat .dtop{display:flex;align-items:center;gap:14px;padding:18px;background:linear-gradient(135deg,#0E7C66,#1E9E63 60%,#5BC08A);color:#fff}
-.daybeat .dtop .m{flex:1;min-width:0}
-.daybeat .dtop small{display:block;font-size:13px;font-weight:700;opacity:.85;letter-spacing:.2px}
-.daybeat .dtop b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:21px;line-height:1.2;font-weight:700;margin:5px 0 4px}
-.daybeat .dtop span{font-size:14px;font-weight:600;opacity:.92}
-.daybeat .ring{position:relative;flex:none;width:62px;height:62px}
-.daybeat .ring svg{width:62px;height:62px;transform:rotate(-90deg)}
-.daybeat .ring i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px}
-.blk{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;position:relative;transition:background-color .2s,opacity .25s}
-.blk+.blk{border-top:1.5px solid var(--line)}
-.blk:active{background:var(--soft)}
-.blk .bt{flex:none;width:82px;white-space:nowrap;font-family:var(--cond);font-stretch:75%;font-weight:800;font-size:26px;line-height:1;letter-spacing:-.3px}
-.blk .bt span{font-family:var(--body);font-size:11.5px;font-weight:700;margin-left:2px;letter-spacing:0}
-.blk .em{flex:none;width:40px;height:40px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:20px}
-.blk .nm{flex:1;min-width:0}
-.blk .nm b{display:block;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.blk .nm small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
-.blk .bell{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink3);transition:color .2s,background-color .2s,transform .14s}
-.blk .bell svg{width:21px;height:21px}
-.blk .bell.on{color:var(--red);background:var(--redSoft)}
-.blk .bell:active{transform:scale(.9)}
-.blk.done .bt,.blk.done .nm,.blk.done .em{opacity:.42}
-.blk.done .nm b{text-decoration:line-through;text-decoration-color:var(--ink3)}
-.blk.off .bt,.blk.off .nm,.blk.off .em{opacity:.42}
-.blk.nx{background:linear-gradient(90deg,var(--redSoft),transparent 80%)}
-.blk.nx::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--red)}
-.blk.nx .nm small{color:var(--red);font-weight:700}
-.dbf{display:flex;gap:8px;padding:12px 14px 14px;border-top:1.5px solid var(--line)}
-.dbf button{flex:1;padding:12px 0;border-radius:13px;font-weight:700;font-size:14.5px;background:var(--soft);transition:transform .14s}
-.dbf button.pri{background:var(--ink);color:var(--bg)}
-.dbf button:active{transform:scale(.96)}
+/* daybeat: the day as a timeline, each block with its own alarm */
+.label .lnk{color:var(--red);font-weight:700;font-size:14px;padding:2px 0 2px 10px}
+.daybeat{padding:0}
+.dnext{display:flex;gap:14px;align-items:center;padding:16px 16px 14px}
+.dnext .ic{flex:none;width:58px;height:58px;border-radius:18px;background:var(--redSoft);display:grid;place-items:center;font-size:28px}
+.dnext .m{flex:1;min-width:0}
+.dnext small{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--red);letter-spacing:.3px;text-transform:uppercase}
+.dnext small i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.6);opacity:.45}}
+.dnext b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:20px;font-weight:700;margin:3px 0 1px;line-height:1.2}
+.dnext span{font-size:13.5px;color:var(--ink2);font-weight:500}
+.dnext .cnt{flex:none;text-align:right}
+.dnext .cnt b{font-family:var(--cond);font-stretch:75%;font-weight:800;font-size:30px;line-height:1;margin:0}
+.dnext .cnt span{display:block;font-size:11.5px;font-weight:600;color:var(--ink3);margin-top:2px}
+.dprog{height:4px;margin:0 16px 4px;border-radius:4px;background:var(--soft);overflow:hidden}
+.dprog i{display:block;height:100%;border-radius:4px;background:var(--red);transition:width .6s cubic-bezier(.2,.8,.25,1)}
+.tl{padding:6px 0 8px}
+.tr{display:grid;grid-template-columns:70px 22px 1fr auto;align-items:center;column-gap:10px;padding:0 10px 0 14px;min-height:58px;position:relative;transition:background-color .2s}
+.tr:active{background:var(--soft)}
+.tr .at{text-align:right;font-family:var(--cond);font-stretch:75%;font-weight:800;font-size:21px;line-height:1;white-space:nowrap;color:var(--ink)}
+.tr .at span{font-family:var(--body);font-size:10.5px;font-weight:700;margin-left:2px;color:var(--ink2)}
+.tr .rail{position:relative;align-self:stretch;display:grid;place-items:center}
+.tr .rail::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--line)}
+.tr:first-child .rail::before{top:50%}
+.tr:last-child .rail::before{bottom:50%}
+.tr .dot{position:relative;width:14px;height:14px;border-radius:50%;background:var(--card);border:2.5px solid var(--ink3);display:grid;place-items:center;color:#fff;font-size:8px;font-weight:900;font-style:normal}
+.tr .what{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 0}
+.tr .what em{flex:none;font-style:normal;font-size:20px;width:24px;text-align:center}
+.tr .what div{min-width:0}
+.tr .what b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;font-weight:600;line-height:1.25}
+.tr .what small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+.tr .bell{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink3);transition:color .2s,transform .14s}
+.tr .bell svg{width:19px;height:19px}
+.tr .bell.on{color:var(--red)}
+.tr .bell:active{transform:scale(.88)}
+.tr.done .at,.tr.done .what{opacity:.45}
+.tr.done .dot{background:var(--green);border-color:var(--green)}
+.tr.nx .dot{width:16px;height:16px;background:var(--red);border-color:var(--red);box-shadow:0 0 0 5px var(--redSoft)}
+.tr.nx .what b{font-weight:800}
+.tr.nx .what small{color:var(--red);font-weight:700}
+.tr.skip .at,.tr.skip .what{opacity:.42}
+.tr.skip .dot{border-style:dashed}
+.tr.fold{min-height:44px;cursor:pointer}
+.tr.fold .what small{font-size:13.5px;font-weight:600;color:var(--ink2)}
+.tr.fold .dot{background:var(--green);border-color:var(--green)}
+.tr.fold .at{font-family:var(--body);font-size:13px;font-weight:700;color:var(--green)}
+.tr.add .dot{border-style:dashed;border-color:var(--ink3)}
+.tr.add .what b{color:var(--red);font-weight:700}
+.tr.add .at{font-family:var(--body);font-size:20px;color:var(--ink3);font-weight:400}
 .dempty{padding:20px 18px 6px;text-align:center}
 .dempty b{display:block;font-size:17px;margin-bottom:4px}
 .dempty p{font-size:14px;color:var(--ink2);line-height:1.45}
@@ -291,7 +311,7 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 @keyframes rowIn{from{opacity:0;transform:translateY(-8px)}}
 .alarm.gone{transition:opacity .22s,transform .22s;opacity:0;transform:translateX(-36px)}
 .alarm .t,.alarm .d{transition:opacity .25s}
-#next>div{animation:fadeIn .4s ease both}
+#next>div.swap{animation:fadeIn .4s ease both}
 @keyframes fadeIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
@@ -388,6 +408,7 @@ function clockSvg() {
 document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 </script>
 
+<div class="topbar"></div>
 <div id="app">
   <!-- ALARMS -->
   <section class="page on" id="p-alarms">
@@ -398,7 +419,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
     <div class="naps" id="naps"></div>
     <div class="label">Your alarms <span id="count"></span></div>
     <div class="list" id="list"></div>
-    <div class="label" id="dayLbl">Daybeat <span id="daySub">your day, on time</span></div>
+    <div class="label" id="dayLbl"><span style="color:var(--ink2);font-weight:700">Daybeat</span><span><span id="daySub"></span><button class="lnk" id="dayTpl">Templates</button></span></div>
     <div class="box daybeat" id="daybeat"></div>
   </section>
 
@@ -640,20 +661,24 @@ function render() {
 }
 
 const CLOCK = `<svg class="clock" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M18 36 a18 18 0 0 1 26 -18 M102 36 a18 18 0 0 0 -26 -18"/><circle cx="60" cy="66" r="40"/><path d="M60 46v20l13 8"/></svg>`;
+// Put new markup in only when it changed: no flicker, no lost taps, no restarted animations
+function paint(el, html) { if (el._h === html) return false; el.innerHTML = html; el._h = html; return true; }
+let nextKey = null;
+function nextSwap(key) { const el = $('#next'); if (key !== nextKey && nextKey !== null && el.firstElementChild) el.firstElementChild.classList.add('swap'); nextKey = key; }
 function renderNext() {
   const nx = Wacky.next() ? JSON.parse(Wacky.next()) : null, el = $('#next');
   if (!nx) {
     nextAt = 0;
-    el.innerHTML = `<div class="next none"><div class="k">Next alarm</div><div class="t"><b class="big">None set</b></div><div class="in">Tap New to set one, or use a quick alarm below.</div></div>`;
+    if (paint(el, `<div class="next none"><div class="k">Next alarm</div><div class="t"><b class="big">None set</b></div><div class="in">Tap New to set one, or use a quick alarm below.</div></div>`)) nextSwap('none');
     return;
   }
   nextAt = nx.at;
   const d = new Date(nx.at), f = fmt(d.getHours(), d.getMinutes()), a = alarms.find(z => z.id === nx.id) || blocks.find(z => z.id === nx.id) || {};
   const bed = new Date(nx.at - 8 * 36e5), showBed = nx.at - Date.now() < 16 * 36e5 && bed > new Date();
-  el.innerHTML = `<div class="next">${CLOCK}<div class="k">${nx.kind === 'snooze' ? 'Snoozed' : 'Next alarm'} · ${dayWord(nx.at)}${a.label ? ' · ' + esc(a.label) : ''}</div>
+  if (paint(el, `<div class="next">${CLOCK}<div class="k">${nx.kind === 'snooze' ? 'Snoozed' : 'Next alarm'} · ${dayWord(nx.at)}${a.label ? ' · ' + esc(a.label) : ''}</div>
     <div class="t"><b class="big">${f.t}</b><span>${f.ap}</span></div>
     <div class="in">Rings in ${until(nx.at)}</div>
-    ${showBed ? `<div class="bed">Go to bed by ${fmtS(bed.getHours(), bed.getMinutes())} to get 8 hours of sleep.</div>` : ''}</div>`;
+    ${showBed ? `<div class="bed">Go to bed by ${fmtS(bed.getHours(), bed.getMinutes())} to get 8 hours of sleep.</div>` : ''}</div>`)) nextSwap(nx.id + nx.at);
 }
 
 const NAPS = [10, 20, 30, 60];
@@ -696,13 +721,14 @@ function renderList() {
 }
 
 function toggle(id) {
-  const a = alarms.find(a => a.id === id), on = !a.enabled;
+  const a = alarms.find(a => a.id === id); if (!a) return;
+  const on = !a.enabled; a.enabled = on;
   hap(on ? 'confirm' : 'tick');
   const next = +Wacky.setEnabled(id, on);
   if (on && next) toast(`Rings in ${until(next)}`);
   // Let the switch slide first, then redraw
   const el = $(`.alarm[data-id="${id}"]`);
-  if (el) { el.classList.toggle('off', !on); el.querySelector('.sw').classList.toggle('on', on); setTimeout(render, 260); } else render();
+  if (el) { el.classList.toggle('off', !on); el.querySelector('.sw').classList.toggle('on', on); clearTimeout(toggle.t); toggle.t = setTimeout(render, 260); } else render();
 }
 
 function openMenu(id) {
@@ -1125,11 +1151,14 @@ function daysWord(d) {
   if (k === '1111111') return 'Every day'; if (k === '0111110') return 'Weekdays'; if (k === '1000001') return 'Weekends';
   return d.map((x, i) => x ? DAYN[i] : '').filter(Boolean).join(' ');
 }
+let dbShowDone = false;
 function renderDay() {
   const el = $('#daybeat'), now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
   const list = blocks.slice().sort((a, b) => blockMin(a) - blockMin(b));
+  const tl = $('#dayTpl'); if (tl) tl.onclick = openTemplates;
   if (!list.length) {
-    $('#daySub').textContent = 'your day, on time';
+    $('#daySub').textContent = '';
+    el._h = null;
     el.innerHTML = `<div class="dempty"><b>Plan your day in blocks</b><p>Wake up, study, gym, water, sleep… each block gets its own alarm, so nothing important slips.</p></div>
       <div class="tpls">${TEMPLATES.map(t => `<button class="tpl" data-k="${t.k}"><i>${t.i}</i><b>${t.t}</b><small>${t.d}</small></button>`).join('')}</div>
       <div class="dbf"><button class="pri" id="dbAdd">+ Build my own</button></div>`;
@@ -1138,36 +1167,46 @@ function renderDay() {
     return;
   }
   const today = list.filter(onToday), done = today.filter(b => blockMin(b) <= nowMin), nx = today.find(b => blockMin(b) > nowMin);
-  const pct = today.length ? done.length / today.length : 0, C = 2 * Math.PI * 26;
-  let top;
+  const on = list.filter(b => b.enabled).length;
+  $('#daySub').textContent = `${on} alarm${on === 1 ? '' : 's'} on`;
+  // the hero: what's next
+  let hero;
   if (nx) {
     const at = new Date(); at.setHours(nx.hour, nx.minute, 0, 0);
-    top = `<small>UP NEXT · ${fmtS(nx.hour, nx.minute)}</small><b>${esc(nx.emoji || '⏰')} ${esc(nx.label || 'Block')}</b><span>in ${until(at.getTime())}${nx.enabled ? '' : ' · alarm off'}</span>`;
-  } else top = today.length ? `<small>TODAY</small><b>Day complete 🎉</b><span>All ${today.length} blocks are behind you</span>` : `<small>TODAY</small><b>A free day</b><span>Nothing planned for ${DAYN[now.getDay()]}</span>`;
-  $('#daySub').textContent = `${list.filter(b => b.enabled).length} alarm${list.filter(b => b.enabled).length === 1 ? '' : 's'} on`;
-  el.innerHTML = `<div class="dtop"><div class="m">${top}</div><div class="ring"><svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="6"/><circle cx="31" cy="31" r="26" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" style="transition:stroke-dashoffset .6s"/></svg><i>${done.length}/${today.length}</i></div></div>` +
-    list.map(b => {
-      const f = fmt(b.hour, b.minute), isToday = onToday(b), past = isToday && blockMin(b) <= nowMin, isNx = nx && b.id === nx.id;
-      const sub = isNx ? 'Next up' : !isToday ? 'Not today · ' + daysWord(b.days) : daysWord(b.days);
-      return `<div class="blk${past ? ' done' : ''}${isNx ? ' nx' : ''}${!isToday ? ' off' : ''}" data-id="${b.id}"><div class="bt">${f.t}<span>${f.ap}</span></div><div class="em">${esc(b.emoji || '⏰')}</div>
-        <div class="nm"><b>${esc(b.label || 'Block')}</b><small>${sub}</small></div><button class="bell ${b.enabled ? 'on' : ''}" aria-label="Alarm">${b.enabled ? BELL : BELL_OFF}</button></div>`;
-    }).join('') +
-    `<div class="dbf"><button class="pri" id="dbAdd">+ Add block</button><button id="dbMore">Templates</button></div>`;
-  el.querySelectorAll('.blk').forEach(r => {
+    hero = `<div class="dnext"><div class="ic">${esc(nx.emoji || '⏰')}</div><div class="m"><small><i></i>Next · in ${until(at.getTime())}</small><b>${esc(nx.label || 'Block')}</b><span>${fmtS(nx.hour, nx.minute)}${nx.enabled ? '' : ' · alarm off'}</span></div>
+      <div class="cnt"><b>${done.length}/${today.length}</b><span>done</span></div></div>`;
+  } else hero = `<div class="dnext"><div class="ic">${today.length ? '🎉' : '🌿'}</div><div class="m"><small>Today</small><b>${today.length ? 'Day complete' : 'A free day'}</b><span>${today.length ? `All ${today.length} blocks done. See you tomorrow.` : 'Nothing planned for ' + DAYN[now.getDay()]}</span></div>
+      ${today.length ? `<div class="cnt"><b>${done.length}/${today.length}</b><span>done</span></div>` : ''}</div>`;
+  const pct = today.length ? Math.round(done.length / today.length * 100) : 0;
+  // the timeline: done blocks fold into one line
+  const row = b => {
+    const f = fmt(b.hour, b.minute), isToday = onToday(b), past = isToday && blockMin(b) <= nowMin, isNx = nx && b.id === nx.id;
+    const sub = isNx ? 'Up next' : !isToday ? daysWord(b.days) + ' only' : past ? 'Done' : daysWord(b.days);
+    return `<div class="tr${past ? ' done' : ''}${isNx ? ' nx' : ''}${!isToday ? ' skip' : ''}" data-id="${b.id}"><div class="at">${f.t}<span>${f.ap}</span></div><div class="rail"><i class="dot">${past ? '✓' : ''}</i></div>
+      <div class="what"><em>${esc(b.emoji || '⏰')}</em><div><b>${esc(b.label || 'Block')}</b><small>${sub}</small></div></div>
+      <button class="bell ${b.enabled ? 'on' : ''}" aria-label="${b.enabled ? 'Alarm on' : 'Alarm off'}">${b.enabled ? BELL : BELL_OFF}</button></div>`;
+  };
+  const doneIds = new Set(done.map(b => b.id)), fold = done.length >= 2 && !dbShowDone;
+  let rows = '';
+  if (fold) rows += `<div class="tr fold" id="dbFold"><div class="at"></div><div class="rail"><i class="dot">✓</i></div><div class="what"><div><small>${done.length} done today · show</small></div></div><span></span></div>`;
+  rows += list.filter(b => !(fold && doneIds.has(b.id))).map(row).join('');
+  rows += `<div class="tr add" id="dbAdd"><div class="at"></div><div class="rail"><i class="dot"></i></div><div class="what"><div><b>Add a block</b></div></div><span></span></div>`;
+  if (!paint(el, hero + `<div class="dprog"><i style="width:${pct}%"></i></div><div class="tl">${rows}</div>`)) return;
+  el.querySelectorAll('.tr[data-id]').forEach(r => {
     const b = blocks.find(x => x.id === r.dataset.id);
     r.onclick = e => {
       if (e.target.closest('.bell')) {
-        const on = !b.enabled; hap(on ? 'confirm' : 'tick');
+        const on = !b.enabled; b.enabled = on; hap(on ? 'confirm' : 'tick');
         const bell = r.querySelector('.bell'); bell.classList.toggle('on', on); bell.innerHTML = on ? BELL : BELL_OFF;
         const next = +Wacky.setEnabled(b.id, on);
         toast(on ? (next ? `${b.label}: alarm on, rings in ${until(next)}` : 'Alarm on') : `${b.label}: alarm off`);
-        setTimeout(render, 260); return;
+        clearTimeout(toggle.t); toggle.t = setTimeout(render, 260); return;
       }
       openBlock(b);
     };
   });
+  const fd = $('#dbFold'); if (fd) fd.onclick = () => { hap('tick'); dbShowDone = true; renderDay(); };
   $('#dbAdd').onclick = () => openBlock();
-  $('#dbMore').onclick = openTemplates;
 }
 
 let bd = null;
@@ -1306,7 +1345,7 @@ let splashDone = () => {};
     T(leave, 2400);
   }
   // First launch: if the phone could block alarms, show the Check tab
-  if (!store.getItem('seenCheck')) { store.setItem('seenCheck', '1'); if (checks().list.some(c => c.ok === false && !c.soft)) setTimeout(() => go('check'), 3500); }
+  if (!store.getItem('seenCheck')) { store.setItem('seenCheck', '1'); if (checks().list.some(c => c.ok === false && !c.soft)) setTimeout(() => { if (page === 'alarms' && !stack.length && !document.querySelector('input:focus')) go('check'); }, 3500); }
 })();
 
 // Long-press shortcuts on the app icon (Android already did the work)
