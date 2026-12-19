@@ -304,28 +304,29 @@ nav{contain:layout paint}
 .nowclk b{font-size:40px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .nowclk b span{font-size:22px;color:var(--red);margin-left:1px}
 .nowclk small{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:3px;letter-spacing:.5px}
-.acards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.acard{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;border-radius:22px;background:#fff;color:#161412;box-shadow:0 1px 0 rgba(0,0,0,.04),0 12px 28px -14px rgba(0,0,0,.45);transition:transform .14s ease,opacity .25s}
+.acards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acard{container-type:inline-size;min-width:0;position:relative;display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;border-radius:22px;background:#fff;color:#161412;box-shadow:0 1px 0 rgba(0,0,0,.04),0 12px 28px -14px rgba(0,0,0,.45);transition:transform .14s ease,opacity .25s}
 :root:not(.dark) .acard{border:1.5px solid var(--line);box-shadow:0 10px 24px -16px rgba(60,40,20,.35)}
 .acard:active{transform:scale(.97)}
 .acard .top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
 .acard .tm{display:flex;align-items:baseline;gap:3px;min-width:0}
-.acard .tm b{font-size:38px;line-height:.95;letter-spacing:-.6px}
-.acard .tm span{font-size:12.5px;font-weight:800}
-.acard .sw{width:42px;height:26px;background:#E7E1D6}
-.acard .sw::after{width:20px;height:20px;background:#fff!important}
+.acard .tm b{font-size:clamp(26px,24cqw,40px);line-height:.95;letter-spacing:-.6px;white-space:nowrap}
+.acard .tm span{font-size:clamp(10px,8cqw,13px);font-weight:800}
+.acard .tm.long b{font-size:clamp(22px,20cqw,36px)}
+.acard .sw{flex:none;width:38px;height:24px;background:#E7E1D6}
+.acard .sw::after{width:18px;height:18px;background:#fff!important}
 .acard .sw.on{background:var(--red)}
-.acard .sw.on::after{transform:translateX(16px)}
+.acard .sw.on::after{transform:translateX(14px)}
 .acard .nm{min-width:0}
 .acard .nm b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acard .nm small{display:block;font-size:12.5px;color:#6B655C;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acard .nm i{font-style:normal;color:var(--red);font-weight:700}
 .acard .cd{display:flex;flex-direction:column;gap:5px;padding-top:9px;border-top:1.5px dashed #E7E1D6}
 .acard .cd span{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#A39C91}
-.acard .cd b{display:flex;align-items:center;gap:3px;font-family:var(--cond);font-stretch:75%;font-weight:800;font-variant-numeric:tabular-nums}
-.acard .cd i{font-style:normal;min-width:30px;text-align:center;padding:4px 0;border-radius:8px;background:#161412;color:#fff;font-size:19px;line-height:1}
-.acard .cd em{font-style:normal;color:#A39C91;font-size:16px}
-.acard .cd u{text-decoration:none;padding:4px 6px;border-radius:8px;background:var(--red);color:#fff;font-size:19px;line-height:1;margin-right:2px}
+.acard .cd b{display:flex;align-items:center;gap:clamp(1px,1.5cqw,3px);min-width:0;overflow:hidden;font-family:var(--cond);font-stretch:75%;font-weight:800;font-variant-numeric:tabular-nums}
+.acard .cd i{flex:1 1 0;max-width:34px;min-width:0;font-style:normal;text-align:center;padding:4px 0;border-radius:8px;background:#161412;color:#fff;font-size:clamp(13px,11cqw,19px);line-height:1}
+.acard .cd em{flex:none;font-style:normal;color:#A39C91;font-size:clamp(11px,9cqw,16px)}
+.acard .cd u{flex:none;text-decoration:none;padding:4px clamp(3px,3cqw,6px);border-radius:8px;background:var(--red);color:#fff;font-size:clamp(13px,11cqw,19px);line-height:1;margin-right:clamp(0px,1cqw,2px)}
 .acard .cd.idle span{font-size:12.5px;letter-spacing:.2px;text-transform:none;color:#A39C91;padding:6px 0 2px}
 .acard.off .tm,.acard.off .nm{opacity:.45}
 .acard.fresh{animation:rowIn .42s cubic-bezier(.2,.8,.25,1) both}
@@ -818,7 +819,7 @@ function card(a) {
     : `<div class="cd idle"><span>${a.enabled ? (a.date ? 'Date passed' : 'Not ringing') : 'Off'}</span></div>`;
   const fresh = seen && !seen.has(a.id);
   return `<div class="acard${a.enabled ? '' : ' off'}${fresh ? ' fresh' : ''}" data-id="${a.id}">
-    <div class="top"><div class="tm"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="sw ${a.enabled ? 'on' : ''}"></div></div>
+    <div class="top"><div class="tm${f.t.length > 4 ? ' long' : ''}"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="sw ${a.enabled ? 'on' : ''}"></div></div>
     <div class="nm"><b>${esc(a.label || 'Alarm')}</b><small>${esc(when)}${note ? ` · <i>${esc(note)}</i>` : ''}</small></div>${cd}</div>`;
 }
 function renderList() {
