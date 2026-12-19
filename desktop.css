@@ -37,7 +37,8 @@
   nav button { flex: none; flex-direction: row; gap: 8px; padding: 11px 20px; border-radius: 999px; font-size: 14px; }
   nav button svg { width: 20px; height: 20px; }
   nav button:hover { color: var(--ink); }
-  nav button.on { background: var(--soft); }
+  nav button.on { background: transparent; }
+  nav .ind { background: var(--soft); }
   nav button .dot { top: 8px; left: 30px; }
 
   /* sheets become centred windows */
@@ -58,10 +59,9 @@
 }
 @media (min-width: 900px) and (max-height: 640px) { .page { padding-top: 22px; } }
 
-
-/* Phones: your alarms stay near the top, Daybeat comes after them */
-@media (max-width:899px){
-  #p-alarms .cols{display:flex;flex-direction:column}
-  #p-alarms .colL,#p-alarms .colR{display:contents}
-  #dayLbl,#daybeat{order:2}
+@media (min-width: 900px) {
+  .fab { left: max(40px, calc(50% - 560px)); bottom: 22px; }
+  #p-alarms { padding-bottom: 130px; }
+  #p-daybeat > * { max-width: 760px; }
+  body:has(.fab:not(.hide)) #toast { bottom: 96px; }
 }

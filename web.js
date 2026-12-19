@@ -3,7 +3,7 @@
  * (in front or in the background); a browser can't wake a closed web page. */
 (() => {
   if (window.__leaving) return;
-  const VERSION = '1.6.1';
+  const VERSION = '1.7.0';
   const P = 'wacky.';
   const L = (k, d) => { try { const v = JSON.parse(localStorage.getItem(P + k)); return v ?? d; } catch (e) { return d; } };
   const S = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
@@ -13,7 +13,7 @@
   /* ---------- alarms ---------- */
   const alarmsAll = () => L('alarms', []);
   const alarmsSave = l => { S('alarms', l); arm(); };
-  const isRepeating = a => (a.days || []).some(Boolean);
+  const isRepeating = a => a.monthDay > 0 || (a.days || []).some(Boolean);
   function nextTime(a, from) {
     const c = new Date(from); c.setHours(a.hour, a.minute, 0, 0);
     if (!isRepeating(a)) {
@@ -21,6 +21,15 @@
       if (p.length === 3 && p[1] >= 1 && p[1] <= 12) { const d = new Date(p[0], p[1] - 1, p[2], a.hour, a.minute); return d.getTime() > from ? d.getTime() : 0; }
       if (c.getTime() <= from) c.setDate(c.getDate() + 1);
       return c.getTime();
+    }
+    if (a.monthDay > 0) {   // every month on this date (short months: their last day)
+      const m = new Date(from); m.setDate(1); m.setHours(a.hour, a.minute, 0, 0);
+      for (let i = 0; i < 26; i++) {
+        const last = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(); m.setDate(Math.min(a.monthDay, last));
+        if (m.getTime() > from && m.getTime() > (a.skipUntil || 0)) return m.getTime();
+        m.setDate(1); m.setMonth(m.getMonth() + 1);
+      }
+      return 0;
     }
     for (let i = 0; i < 15; i++) {
       if (a.days[c.getDay()] && c.getTime() > from && c.getTime() > (a.skipUntil || 0)) return c.getTime();

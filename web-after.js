@@ -62,8 +62,5 @@
   // Settings: "Look" goes on the left, under your mornings
   const sl = q('#p-settings .colL'), sr = q('#p-settings .colR');
   if (sl && sr) { const look = [...sr.children].find(k => k.classList.contains('label') && /Look/.test(k.textContent)); if (look) { sl.append(look, q('#themeSeg')); } }
-  // Alarms: Daybeat sits on the left, under the quick alarms (phones keep it after your alarms)
-  const al = q('#p-alarms .colL'); if (al) al.append(q('#dayLbl'), q('#daybeat'));
-
   badge();
 })();

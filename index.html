@@ -298,6 +298,87 @@ nav{contain:layout paint}
 .emojis button.on{border-color:var(--red);background:var(--redSoft)}
 .emojis button:active{transform:scale(.9)}
 
+
+/* home: live clock, alarm boxes, New button */
+.nowclk{text-align:right;line-height:1}
+.nowclk b{font-size:40px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.nowclk b span{font-size:22px;color:var(--red);margin-left:1px}
+.nowclk small{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:3px;letter-spacing:.5px}
+.acards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acard{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;border-radius:22px;background:#fff;color:#161412;box-shadow:0 1px 0 rgba(0,0,0,.04),0 12px 28px -14px rgba(0,0,0,.45);transition:transform .14s ease,opacity .25s}
+:root:not(.dark) .acard{border:1.5px solid var(--line);box-shadow:0 10px 24px -16px rgba(60,40,20,.35)}
+.acard:active{transform:scale(.97)}
+.acard .top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.acard .tm{display:flex;align-items:baseline;gap:3px;min-width:0}
+.acard .tm b{font-size:38px;line-height:.95;letter-spacing:-.6px}
+.acard .tm span{font-size:12.5px;font-weight:800}
+.acard .sw{width:42px;height:26px;background:#E7E1D6}
+.acard .sw::after{width:20px;height:20px;background:#fff!important}
+.acard .sw.on{background:var(--red)}
+.acard .sw.on::after{transform:translateX(16px)}
+.acard .nm{min-width:0}
+.acard .nm b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard .nm small{display:block;font-size:12.5px;color:#6B655C;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard .nm i{font-style:normal;color:var(--red);font-weight:700}
+.acard .cd{display:flex;flex-direction:column;gap:5px;padding-top:9px;border-top:1.5px dashed #E7E1D6}
+.acard .cd span{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#A39C91}
+.acard .cd b{display:flex;align-items:center;gap:3px;font-family:var(--cond);font-stretch:75%;font-weight:800;font-variant-numeric:tabular-nums}
+.acard .cd i{font-style:normal;min-width:30px;text-align:center;padding:4px 0;border-radius:8px;background:#161412;color:#fff;font-size:19px;line-height:1}
+.acard .cd em{font-style:normal;color:#A39C91;font-size:16px}
+.acard .cd u{text-decoration:none;padding:4px 6px;border-radius:8px;background:var(--red);color:#fff;font-size:19px;line-height:1;margin-right:2px}
+.acard .cd.idle span{font-size:12.5px;letter-spacing:.2px;text-transform:none;color:#A39C91;padding:6px 0 2px}
+.acard.off .tm,.acard.off .nm{opacity:.45}
+.acard.fresh{animation:rowIn .42s cubic-bezier(.2,.8,.25,1) both}
+.acard.gone{transition:opacity .22s,transform .22s;opacity:0;transform:scale(.92)}
+.aempty{grid-column:1/-1;padding:20px 18px;border-radius:22px;border:1.5px dashed var(--line);text-align:center;color:var(--ink2);font-size:14px;line-height:1.45}
+.aempty b{display:block;color:var(--ink);font-size:16px;margin-bottom:3px}
+.aempty u{text-decoration:none;color:var(--red);font-weight:700}
+#p-alarms{padding-bottom:calc(var(--sab) + 170px)}
+.fab{position:fixed;z-index:6;left:18px;bottom:calc(var(--sab) + 84px);display:flex;align-items:center;gap:8px;padding:15px 22px 15px 18px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:16px;box-shadow:0 12px 26px -10px rgba(255,77,46,.75);transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+.fab svg{width:17px;height:17px}
+.fab:active{transform:scale(.94)}
+body:has(.fab:not(.hide)) #toast{bottom:calc(var(--sab) + 150px)}
+.fab.hide{opacity:0;transform:scale(.6) translateY(20px);pointer-events:none}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 12px}
+.mgrid:not(:empty){padding:2px 12px 14px}
+.mgrid button{aspect-ratio:1;border-radius:50%;font-size:14px;font-weight:600;color:var(--ink2)}
+.mgrid button.on{background:var(--red);color:#fff}
+nav button{font-size:11.5px}
+
+
+/* ---------- motion ---------- */
+/* pages slide in from the side of the tab you came from */
+.page.on.from-r{animation:inR .34s cubic-bezier(.2,.8,.2,1)}
+.page.on.from-l{animation:inL .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes inR{from{opacity:0;transform:translateX(28px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-28px)}}
+/* a pill that glides behind the active tab */
+nav .ind{position:absolute;left:0;top:0;width:58px;height:32px;border-radius:999px;background:var(--redSoft);transition:transform .42s cubic-bezier(.3,1.35,.5,1),width .3s,height .3s;pointer-events:none;z-index:0}
+nav button{z-index:1}
+/* cards arrive one after another */
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.page.enter :is(.acard,.tr,.tcard,.item,.box>.row,.naps button,.chips button,.dnext,.aempty){animation:cardIn .46s cubic-bezier(.2,.8,.25,1) both}
+.page.enter :is(.acard,.tr,.tcard,.item,.box>.row,.naps button,.chips button):nth-child(2){animation-delay:.04s}
+.page.enter :is(.acard,.tr,.tcard,.item,.box>.row,.naps button,.chips button):nth-child(3){animation-delay:.08s}
+.page.enter :is(.acard,.tr,.tcard,.item,.box>.row,.naps button,.chips button):nth-child(4){animation-delay:.12s}
+.page.enter :is(.acard,.tr,.tcard,.item,.box>.row,.naps button,.chips button):nth-child(5){animation-delay:.16s}
+.page.enter :is(.acard,.tr,.tcard,.item,.box>.row,.naps button,.chips button):nth-child(6){animation-delay:.2s}
+.page.enter :is(.acard,.tr,.tcard,.item,.box>.row,.naps button,.chips button):nth-child(n+7){animation-delay:.24s}
+.page.enter #repList .acard{animation-delay:calc(.08s + var(--d,0s))}
+/* countdown digits roll as they change */
+.acard .cd i,.acard .cd u{overflow:hidden}
+.acard .cd s,.nowclk s{display:inline-block;text-decoration:none}
+.acard .cd s{display:block}
+s.roll{animation:roll .34s cubic-bezier(.2,.9,.25,1)}
+@keyframes roll{from{transform:translateY(-75%);opacity:0}}
+.nowclk b span{display:inline-block;overflow:hidden;vertical-align:baseline}
+/* a soft ripple where you tap */
+.rh{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.16;pointer-events:none;transform:scale(0);animation:rip .55s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.fab{animation:fabIn .5s .2s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes fabIn{from{opacity:0;transform:scale(.6) translateY(16px)}}
+
 /* smoother everywhere */
 .page,.sheet .bd{overscroll-behavior:contain}
 .page.on{animation:in .34s cubic-bezier(.2,.8,.25,1)}
@@ -413,19 +494,24 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
   <!-- ALARMS -->
   <section class="page on" id="p-alarms">
     <div class="head"><div class="brand"><button id="logo" aria-label="Wacky: when is my next alarm?"></button><div><small id="today"></small><h1>Alarms</h1></div></div>
-      <button class="new" onclick="openEdit()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 2.5v11M2.5 8h11"/></svg>New</button></div>
-    <div id="next"></div>
-    <div class="label">Quick alarm <span>rings in…</span></div>
-    <div class="naps" id="naps"></div>
-    <div class="label">Your alarms <span id="count"></span></div>
-    <div class="list" id="list"></div>
-    <div class="label" id="dayLbl"><span style="color:var(--ink2);font-weight:700">Daybeat</span><span><span id="daySub"></span><button class="lnk" id="dayTpl">Templates</button></span></div>
+      <div class="nowclk" aria-label="Current time"><b class="big" id="clkT"></b><small id="clkA"></small></div></div>
+    <div class="label">On the calendar <span id="cntCal"></span></div>
+    <div class="acards" id="calList"></div>
+    <div class="label">Repeating <span id="cntRep"></span></div>
+    <div class="acards" id="repList"></div>
+  </section>
+
+  <!-- DAYBEAT -->
+  <section class="page" id="p-daybeat">
+    <div class="head"><div><small id="daySub">Your day, on time</small><h1>Daybeat</h1></div><button class="new" id="dayTpl">Templates</button></div>
     <div class="box daybeat" id="daybeat"></div>
   </section>
 
   <!-- TIMER -->
   <section class="page" id="p-timer">
     <div class="head"><div><h1>Timer</h1></div></div>
+    <div class="label" style="margin-top:0">Quick alarm <span>rings in…</span></div>
+    <div class="naps" id="naps"></div>
     <div id="tWrap"></div>
     <div class="label" id="tNewLabel">New timer</div>
     <div id="tEditing"></div>
@@ -477,8 +563,9 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
   </section>
 </div>
 
-<nav id="nav">
+<nav id="nav"><i class="ind"></i>
   <button class="on" data-p="alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.6M4 5.5 6.8 3M20 5.5 17.2 3"/></svg>Alarms</button>
+  <button data-p="daybeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3.5v17"/><circle cx="6" cy="7" r="2.2" fill="currentColor"/><circle cx="6" cy="17" r="2.2"/><path d="M11 7h9M11 17h6"/></svg>Daybeat</button>
   <button data-p="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 4.5 8 5 8 9s-8 4.5-8 9M16 3c0 4.5-8 5-8 9s8 4.5 8 9"/></svg>Timer</button>
   <button data-p="check"><span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.5"/></svg>Check</button>
   <button data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h4M12 17h8"/><circle cx="15" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
@@ -495,6 +582,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 
     <div class="sec">Repeat</div>
     <div class="days" id="days"></div>
+    <div class="box dateRow"><div class="row" id="monRow"><div class="tx"><b>Every month</b><small id="monSub">Ring on the same date each month</small></div><div class="sw" id="monSw"></div></div><div class="mgrid" id="monPick"></div></div>
     <div class="box dateRow"><div class="row" onclick="openCal()"><div class="tx"><b>On a date</b><small id="dateSub">Ring once on a day you pick from the calendar</small></div><span class="val" id="dateVal"></span><span class="val" id="dateArrow">›</span></div></div>
 
     <div class="sec">Name</div>
@@ -545,15 +633,26 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 <div class="sheet" id="dbTpl"><div class="grab"></div><div class="hd"><button onclick="closeSheets()">Close</button><b>Start your Daybeat</b><span style="width:64px"></span></div>
   <div class="bd" id="dbTplBody"></div></div>
 
+<button class="fab" id="fab" onclick="openEdit()" aria-label="New alarm"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8 2.5v11M2.5 8h11"/></svg>New</button>
+
 <div id="toast"></div>
 
 <script src="web.js"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
+function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
+  const m = new Date(from); m.setDate(1); m.setHours(a.hour, a.minute, 0, 0);
+  for (let i = 0; i < 26; i++) {
+    const last = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(); m.setDate(Math.min(a.monthDay, last));
+    if (m.getTime() > from && m.getTime() > (a.skipUntil || 0)) return m.getTime();
+    m.setDate(1); m.setMonth(m.getMonth() + 1);
+  }
+  return 0;
+}
 const store = (() => { try { localStorage.setItem('_t', '1'); return localStorage; } catch (e) { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); } }; } })();
 if (!window.Wacky) {
   const L = k => JSON.parse(store.getItem(k) || 'null'), S = (k, v) => store.setItem(k, JSON.stringify(v));
-  const nextT = a => { const n = new Date(), d = new Date(); d.setHours(a.hour, a.minute, 0, 0);
+  const nextT = a => { const n = new Date(), d = new Date(); d.setHours(a.hour, a.minute, 0, 0); if (a.monthDay > 0) return monthNext(a, Date.now());
     if (a.date && !a.days.some(x => x)) { const [y, mo, da] = a.date.split('-').map(Number); const c = new Date(y, mo - 1, da, a.hour, a.minute); return c > n ? c.getTime() : 0; }
     for (let i = 0; i < 9; i++) { const c = new Date(d.getTime() + i * 864e5);
       if (c > n && (!a.days.some(x => x) || a.days[c.getDay()]) && c.getTime() > (a.skipUntil || 0)) return c.getTime(); } return 0; };
@@ -615,6 +714,9 @@ function dayWord(ms) {
   if (diff === 0) return 'Today'; if (diff === 1) return 'Tomorrow';
   return DAYN[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
 }
+const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+const isRep = a => a.monthDay > 0 || (a.days || []).some(Boolean);
+function ruleText(a) { return a.monthDay > 0 ? `Monthly on the ${ordinal(a.monthDay)}` : repeatText(a.days); }
 function repeatText(days) {
   const on = days.map((v, i) => v ? i : -1).filter(i => i >= 0);
   if (!on.length) return '';
@@ -638,14 +740,30 @@ function applyTheme() {
 }
 
 let page = 'alarms';
+const ORDER = ['alarms', 'daybeat', 'timer', 'check', 'settings'];
+function moveInd() {
+  const nav = $('#nav'), b = nav.querySelector('button.on'), ind = nav.querySelector('.ind'); if (!b || !ind) return;
+  const wide = matchMedia('(min-width: 900px)').matches;
+  const n = nav.getBoundingClientRect(), r = b.getBoundingClientRect(), x = r.left - n.left - nav.clientLeft, y = r.top - n.top - nav.clientTop;
+  if (wide) { ind.style.width = r.width + 'px'; ind.style.height = r.height + 'px'; ind.style.transform = `translate(${x}px, ${y}px)`; }
+  else { const sv = b.querySelector('svg').getBoundingClientRect(); ind.style.width = '58px'; ind.style.height = '32px';
+    ind.style.transform = `translate(${x + r.width / 2 - 29}px, ${sv.top - n.top - nav.clientTop + sv.height / 2 - 16}px)`; }
+}
+function enter(el) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); clearTimeout(el._en); el._en = setTimeout(() => el.classList.remove('enter'), 900); }
+addEventListener('resize', moveInd);
 function go(p) {
   if (p === page) return;
+  const dir = ORDER.indexOf(p) > ORDER.indexOf(page) ? 'from-r' : 'from-l';
   page = p; hap('tick');
-  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  document.querySelectorAll('.page').forEach(s => { const on = s.id === 'p-' + p; s.classList.toggle('on', on); s.classList.remove('from-r', 'from-l'); if (on) { void s.offsetWidth; s.classList.add(dir); enter(s); } });
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  moveInd();
   if (p === 'check') renderCheck();
   if (p === 'settings') renderSettings();
   if (p === 'timer') { if (!$('#tH').children.length) buildTimerForm(); renderTimers(); }
+  if (p === 'daybeat') renderDay();
+  $('#fab').classList.toggle('hide', p !== 'alarms');
+  if (p === 'alarms') tick();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.p));
 
@@ -657,7 +775,7 @@ function render() {
   blocks = alarms.filter(a => a.routine); alarms = alarms.filter(a => !a.routine);
   const n = new Date();
   $('#today').textContent = DAYN[n.getDay()] + ', ' + n.getDate() + ' ' + MONTHS[n.getMonth()];
-  renderNext(); renderNaps(); renderList(); renderDay(); badge();
+  renderNext(); renderNaps(); renderList(); renderDay(); badge(); tick();
 }
 
 const CLOCK = `<svg class="clock" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M18 36 a18 18 0 0 1 26 -18 M102 36 a18 18 0 0 0 -26 -18"/><circle cx="60" cy="66" r="40"/><path d="M60 46v20l13 8"/></svg>`;
@@ -666,19 +784,8 @@ function paint(el, html) { if (el._h === html) return false; el.innerHTML = html
 let nextKey = null;
 function nextSwap(key) { const el = $('#next'); if (key !== nextKey && nextKey !== null && el.firstElementChild) el.firstElementChild.classList.add('swap'); nextKey = key; }
 function renderNext() {
-  const nx = Wacky.next() ? JSON.parse(Wacky.next()) : null, el = $('#next');
-  if (!nx) {
-    nextAt = 0;
-    if (paint(el, `<div class="next none"><div class="k">Next alarm</div><div class="t"><b class="big">None set</b></div><div class="in">Tap New to set one, or use a quick alarm below.</div></div>`)) nextSwap('none');
-    return;
-  }
-  nextAt = nx.at;
-  const d = new Date(nx.at), f = fmt(d.getHours(), d.getMinutes()), a = alarms.find(z => z.id === nx.id) || blocks.find(z => z.id === nx.id) || {};
-  const bed = new Date(nx.at - 8 * 36e5), showBed = nx.at - Date.now() < 16 * 36e5 && bed > new Date();
-  if (paint(el, `<div class="next">${CLOCK}<div class="k">${nx.kind === 'snooze' ? 'Snoozed' : 'Next alarm'} · ${dayWord(nx.at)}${a.label ? ' · ' + esc(a.label) : ''}</div>
-    <div class="t"><b class="big">${f.t}</b><span>${f.ap}</span></div>
-    <div class="in">Rings in ${until(nx.at)}</div>
-    ${showBed ? `<div class="bed">Go to bed by ${fmtS(bed.getHours(), bed.getMinutes())} to get 8 hours of sleep.</div>` : ''}</div>`)) nextSwap(nx.id + nx.at);
+  const nx = Wacky.next() ? JSON.parse(Wacky.next()) : null;
+  nextAt = nx ? nx.at : 0;
 }
 
 const NAPS = [10, 20, 30, 60];
@@ -687,28 +794,43 @@ function renderNaps() {
   $('#naps').querySelectorAll('button').forEach(b => b.onclick = () => {
     const m = +b.dataset.m; hap('confirm');
     Wacky.quick(m, 'Quick alarm');
+    if (page === 'timer') renderTimers();
     const d = new Date(Date.now() + m * 6e4);
     toast(`Alarm set for ${fmtS(d.getHours(), d.getMinutes())}`);
     render();
   });
 }
 
+function cdText(ms) {   // 9_000_000 -> "02:30:00", over a day -> "2d 04:10:05"
+  const t = Math.max(0, Math.floor(ms / 1000)), dd = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  const p = n => String(n).padStart(2, '0');
+  return (dd ? `<u><s>${dd}d</s></u>` : '') + `<i><s>${p(h)}</s></i><em>:</em><i><s>${p(m)}</s></i><em>:</em><i><s>${p(s)}</s></i>`;
+}
+function card(a) {
+  const f = fmt(a.hour, a.minute), rep = isRep(a);
+  let when = rep ? ruleText(a) : a.date ? dateText(a.date) : a.enabled && a.nextAt ? dayWord(a.nextAt) : 'Once';
+  let note = '';
+  if (a.snoozeAt) { const s = new Date(a.snoozeAt); note = `Snoozed till ${fmtS(s.getHours(), s.getMinutes())}`; }
+  else if (a.enabled && a.skipUntil > Date.now()) note = `Skipping ${DAYN[new Date(a.skipUntil).getDay()]}`;
+  else if (a.mission && a.mission !== 'none') note = MODES[a.mission] + ' to stop';
+  const at = a.snoozeAt || (a.enabled ? a.nextAt : 0);
+  const cd = at ? `<div class="cd"><span>Rings in</span><b data-at="${at}">${cdText(at - Date.now())}</b></div>`
+    : `<div class="cd idle"><span>${a.enabled ? (a.date ? 'Date passed' : 'Not ringing') : 'Off'}</span></div>`;
+  const fresh = seen && !seen.has(a.id);
+  return `<div class="acard${a.enabled ? '' : ' off'}${fresh ? ' fresh' : ''}" data-id="${a.id}">
+    <div class="top"><div class="tm"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="sw ${a.enabled ? 'on' : ''}"></div></div>
+    <div class="nm"><b>${esc(a.label || 'Alarm')}</b><small>${esc(when)}${note ? ` · <i>${esc(note)}</i>` : ''}</small></div>${cd}</div>`;
+}
 function renderList() {
-  $('#count').textContent = alarms.length ? `${alarms.filter(a => a.enabled).length} on` : '';
-  if (!alarms.length) { $('#list').innerHTML = `<div class="empty"><b>No alarms yet</b>Tap New at the top to add your first one.</div>`; return; }
-  $('#list').innerHTML = alarms.map(a => {
-    const f = fmt(a.hour, a.minute), rep = repeatText(a.days);
-    const bits = [];
-    bits.push(`<b>${esc(a.label || 'Alarm')}</b>`);
-    bits.push(rep || (a.date ? (a.enabled && a.nextAt ? dayWord(a.nextAt) : dateText(a.date) + (a.nextAt || !a.enabled ? '' : ' (passed)')) : a.enabled && a.nextAt ? dayWord(a.nextAt) : 'Once'));
-    if (a.mission && a.mission !== 'none') bits.push(MODES[a.mission]);
-    if (a.snoozeAt) { const s = new Date(a.snoozeAt); bits.push(`<i>snoozed till ${fmtS(s.getHours(), s.getMinutes())}</i>`); }
-    else if (a.enabled && a.skipUntil > Date.now()) bits.push(`<i>skipping ${DAYN[new Date(a.skipUntil).getDay()]}</i>`);
-    const fresh = seen && !seen.has(a.id);
-    return `<div class="alarm ${a.enabled ? '' : 'off'}${fresh ? ' fresh' : ''}" data-id="${a.id}"><div class="m"><div class="t"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="d">${bits.join(' · ')}</div></div><div class="sw ${a.enabled ? 'on' : ''}"></div></div>`;
-  }).join('');
+  const order = l => l.slice().sort((x, y) => (y.enabled - x.enabled) || ((x.snoozeAt || x.nextAt || 9e15) - (y.snoozeAt || y.nextAt || 9e15)) || (x.hour * 60 + x.minute - y.hour * 60 - y.minute));
+  const cal = order(alarms.filter(a => !isRep(a))), rep = order(alarms.filter(isRep));
+  const on = l => l.filter(a => a.enabled).length;
+  $('#cntCal').textContent = cal.length ? `${on(cal)} on` : '';
+  $('#cntRep').textContent = rep.length ? `${on(rep)} on` : '';
+  $('#calList').innerHTML = cal.length ? cal.map(card).join('') : `<div class="aempty"><b>Nothing on the calendar</b>One-time alarms and alarms on a date show up here. Tap <u>New</u> to add one.</div>`;
+  $('#repList').innerHTML = rep.length ? rep.map(card).join('') : `<div class="aempty"><b>No repeating alarms</b>Daily, weekly and monthly alarms show up here.</div>`;
   seen = new Set(alarms.map(a => a.id));
-  $('#list').querySelectorAll('.alarm').forEach(el => {
+  document.querySelectorAll('#p-alarms .acard').forEach(el => {
     const id = el.dataset.id; let lp;
     el.onpointerdown = () => { lp = setTimeout(() => { lp = null; hap('long'); openMenu(id); }, 480); };
     el.onpointerup = el.onpointercancel = el.onpointerleave = () => clearTimeout(lp);
@@ -719,6 +841,26 @@ function renderList() {
     };
   });
 }
+// Update numbers in place; the ones that changed roll in from above
+const tmpl = document.createElement('div');
+function rollTo(el, html) {
+  tmpl.innerHTML = html;
+  const now = el.querySelectorAll('s'), want = tmpl.querySelectorAll('s');
+  if (now.length !== want.length) { el.innerHTML = html; return; }
+  want.forEach((w, i) => { const c = now[i]; if (c.textContent !== w.textContent) { c.textContent = w.textContent; c.classList.remove('roll'); void c.offsetWidth; c.classList.add('roll'); } });
+}
+// The clock in the header and the countdowns in the boxes, every second
+function tick() {
+  const n = new Date(), h = n.getHours(), c24 = settings.clock24;
+  const hh = c24 ? String(h).padStart(2, '0') : String(h % 12 || 12);
+  rollTo($('#clkT'), `<s>${hh}</s>:<s>${String(n.getMinutes()).padStart(2, '0')}</s><span>:<s>${String(n.getSeconds()).padStart(2, '0')}</s></span>`);
+  $('#clkA').textContent = c24 ? DAYN[n.getDay()] : (h < 12 ? 'AM' : 'PM');
+  if (page !== 'alarms') return;
+  let due = false;
+  document.querySelectorAll('#p-alarms [data-at]').forEach(b => { const left = +b.dataset.at - n.getTime(); if (left < -1500) due = true; rollTo(b, cdText(left)); });
+  if (due && !stack.length) render();
+}
+setInterval(tick, 1000);
 
 function toggle(id) {
   const a = alarms.find(a => a.id === id); if (!a) return;
@@ -727,7 +869,7 @@ function toggle(id) {
   const next = +Wacky.setEnabled(id, on);
   if (on && next) toast(`Rings in ${until(next)}`);
   // Let the switch slide first, then redraw
-  const el = $(`.alarm[data-id="${id}"]`);
+  const el = $(`.acard[data-id="${id}"]`);
   if (el) { el.classList.toggle('off', !on); el.querySelector('.sw').classList.toggle('on', on); clearTimeout(toggle.t); toggle.t = setTimeout(render, 260); } else render();
 }
 
@@ -752,7 +894,7 @@ function openMenu(id) {
 }
 function remove(a) {
   Wacky.remove(a.id);
-  const el = $(`.alarm[data-id="${a.id}"]`);
+  const el = $(`.acard[data-id="${a.id}"]`);
   if (el) { el.classList.add('gone'); setTimeout(render, 220); } else render();
   toast('Alarm deleted', { label: 'Undo', run: () => { const u = { ...a }; delete u.nextAt; delete u.snoozeAt; Wacky.save(JSON.stringify(u)); render(); } });
 }
@@ -771,7 +913,7 @@ window.wackyBack = () => {
 /* ---------- edit ---------- */
 let ed = null;
 const DEFAULTS = () => ({ hour: 7, minute: 0, days: [false, true, true, true, true, true, false], enabled: true, label: '', sound: 'wacky:sunrise', soundName: 'Sunrise',
-  volume: 100, fade: 0, vibrate: true, snoozeMin: 5, snoozeMax: 3, mission: 'none', level: 1, wakeCheck: false });
+  volume: 100, fade: 0, vibrate: true, snoozeMin: 5, snoozeMax: 3, mission: 'none', level: 1, wakeCheck: false, monthDay: 0 });
 
 function openEdit(a) {
   hap('tap');
@@ -810,6 +952,7 @@ function buildPicker() {
   mark(); when();
 }
 function nextOf(a) {
+  if (a.monthDay > 0) return monthNext(a, Date.now());
   const n = new Date(), d = new Date(); d.setHours(a.hour, a.minute, 0, 0);
   if (a.date && !a.days.some(Boolean)) { const c = dateAt(a); return c > n ? c.getTime() : 0; }
   for (let i = 0; i < 9; i++) { const c = new Date(d.getTime() + i * 864e5); if (c > n && (!a.days.some(Boolean) || a.days[c.getDay()])) return c.getTime(); }
@@ -827,7 +970,14 @@ const HINTS = {
 };
 function renderEdit() {
   $('#days').innerHTML = D1.map((d, i) => `<button class="${ed.days[i] ? 'on' : ''}" data-i="${i}">${d}</button>`).join('');
-  $('#days').querySelectorAll('button').forEach(b => b.onclick = () => { hap('tick'); ed.days[+b.dataset.i] = !ed.days[+b.dataset.i]; if (ed.days.some(Boolean)) ed.date = ''; renderEdit(); when(); });
+  $('#days').querySelectorAll('button').forEach(b => b.onclick = () => { hap('tick'); ed.days[+b.dataset.i] = !ed.days[+b.dataset.i]; if (ed.days.some(Boolean)) { ed.date = ''; ed.monthDay = 0; } renderEdit(); when(); });
+  // every month on a date
+  const md = ed.monthDay || 0;
+  $('#monSw').classList.toggle('on', md > 0);
+  $('#monSub').textContent = md ? `Rings on the ${ordinal(md)} of every month${md > 28 ? ' (or the last day)' : ''}` : 'Ring on the same date each month';
+  $('#monPick').innerHTML = md ? Array.from({ length: 31 }, (_, i) => `<button class="${i + 1 === md ? 'on' : ''}" data-d="${i + 1}">${i + 1}</button>`).join('') : '';
+  $('#monRow').onclick = () => { hap('tick'); ed.monthDay = md ? 0 : (ed.date ? +ed.date.split('-')[2] : new Date().getDate()); if (ed.monthDay) { ed.days = ed.days.map(() => false); ed.date = ''; } renderEdit(); when(); };
+  $('#monPick').querySelectorAll('button').forEach(b => b.onclick = () => { hap('tick'); ed.monthDay = +b.dataset.d; renderEdit(); when(); });
   if (ed.date) {
     $('#dateVal').innerHTML = `<b>${dateText(ed.date)}</b>`; $('#dateSub').textContent = 'Rings once on this day';
     $('#dateArrow').outerHTML = '<button class="clr" id="dateArrow" aria-label="Remove date">×</button>';
@@ -863,6 +1013,7 @@ function dateText(s) {
 }
 let calMonth = null;
 function openCal() {
+  if (ed) ed.monthDay = 0;
   hap('tap');
   const base = ed.date ? dateAt(ed) : new Date();
   calMonth = new Date(base.getFullYear(), base.getMonth(), 1);
@@ -1157,7 +1308,7 @@ function renderDay() {
   const list = blocks.slice().sort((a, b) => blockMin(a) - blockMin(b));
   const tl = $('#dayTpl'); if (tl) tl.onclick = openTemplates;
   if (!list.length) {
-    $('#daySub').textContent = '';
+    $('#daySub').textContent = 'Your day, on time';
     el._h = null;
     el.innerHTML = `<div class="dempty"><b>Plan your day in blocks</b><p>Wake up, study, gym, water, sleep… each block gets its own alarm, so nothing important slips.</p></div>
       <div class="tpls">${TEMPLATES.map(t => `<button class="tpl" data-k="${t.k}"><i>${t.i}</i><b>${t.t}</b><small>${t.d}</small></button>`).join('')}</div>
@@ -1273,11 +1424,22 @@ function openTemplates() {
   openSheet('dbTpl');
 }
 
+/* ---------- ripples ---------- */
+document.addEventListener('pointerdown', e => {
+  const host = e.target.closest('.acard,.naps button,nav button,.fab,.new,.tr,.chips button,.tpl,.go,.btn,.item,.row.tap,.dbf button,.menu button');
+  if (!host || e.target.closest('.sw,.bell')) return;
+  const r = host.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+  s.className = 'rip'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  host.classList.add('rh'); host.appendChild(s); setTimeout(() => s.remove(), 600);
+}, { passive: true });
+
 /* ---------- start ---------- */
 window.wackyRefresh = () => { render(); if (page === 'check') renderCheck(); if (page === 'settings') renderSettings(); if (page === 'timer') renderTimers(); };
-setInterval(() => { if (nextAt) renderNext(); if (blocks.length && page === 'alarms') renderDay(); }, 30000);
+setInterval(() => { renderNext(); if (blocks.length && page === 'daybeat') renderDay(); }, 30000);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 applyTheme(); render();
+requestAnimationFrame(() => { moveInd(); enter($('#p-alarms')); });
+setTimeout(moveInd, 400); document.fonts && document.fonts.ready.then(moveInd);
 
 /* ---------- the clock: hands, ringing ---------- */
 // Point the hands at a time. Hands only ever move forward, so they never
