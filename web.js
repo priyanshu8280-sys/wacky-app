@@ -3,7 +3,7 @@
  * (in front or in the background); a browser can't wake a closed web page. */
 (() => {
   if (window.__leaving) return;
-  const VERSION = '1.7.1';
+  const VERSION = '1.8.0';
   const P = 'wacky.';
   const L = (k, d) => { try { const v = JSON.parse(localStorage.getItem(P + k)); return v ?? d; } catch (e) { return d; } };
   const S = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
@@ -209,7 +209,7 @@
     if (!r) return;
     clearInterval(r.loop); clearInterval(r.buzz); clearTimeout(r.auto);
     r.player && r.player.stop(); r.player = null;
-    navigator.vibrate && navigator.vibrate(0);
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(0);
   }
   function end() {
     const r = ring; stopSound(r); ring = null; hideRing(); closeNotif(); document.title = 'Wacky';

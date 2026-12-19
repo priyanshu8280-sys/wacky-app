@@ -84,7 +84,7 @@ nav button .dot{position:absolute;top:4px;left:calc(50% + 8px);width:8px;height:
 nav button.alert .dot{display:block}
 
 /* check + settings */
-.intro{font-size:15px;line-height:1.5;color:var(--ink2);margin:-8px 2px 18px}
+.intro{font-size:14.5px;line-height:1.5;color:var(--ink2);margin:-2px 2px 12px}
 .progress{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px}
 .progress .row1{display:flex;align-items:baseline;justify-content:space-between}
 .progress b{font-size:44px;line-height:1}
@@ -374,11 +374,17 @@ s.roll{animation:roll .34s cubic-bezier(.2,.9,.25,1)}
 @keyframes roll{from{transform:translateY(-75%);opacity:0}}
 .nowclk b span{display:inline-block;overflow:hidden;vertical-align:baseline}
 /* a soft ripple where you tap */
-.rh{position:relative;overflow:hidden}
+.rh{overflow:hidden}
+:where(.rh){position:relative}   /* never overrides a fixed or absolute element, like the New button */
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.16;pointer-events:none;transform:scale(0);animation:rip .55s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .fab{animation:fabIn .5s .2s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes fabIn{from{opacity:0;transform:scale(.6) translateY(16px)}}
+
+.allowHero{text-align:center;padding:6px 8px 16px}
+.allowHero .ic{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:var(--redSoft);display:grid;place-items:center;font-size:30px;animation:ring 1.4s .3s ease-in-out 2}
+@keyframes ring{10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}50%{transform:none}}
+.allowHero p{font-size:15px;line-height:1.5;color:var(--ink2)}
 
 /* smoother everywhere */
 .page,.sheet .bd{overscroll-behavior:contain}
@@ -538,21 +544,16 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
     <div class="note">Rings on time while Wacky is open. In the background is fine.</div>
   </section>
 
-  <!-- CHECK -->
-  <section class="page" id="p-check">
-    <div class="head"><div><h1>Check</h1></div></div>
-    <div class="intro">A web app rings only while it's open. Fix these once, then leave Wacky open or in the background.</div>
-    <div class="progress" id="progress"></div>
-    <div class="label">In this browser</div>
-    <div class="box" id="checks"></div>
-    <button class="btn" onclick="testAlarm()">Ring a test alarm in 10 seconds</button>
-    <div class="note">Keep Wacky open. It rings in 10 seconds.</div>
-  </section>
-
   <!-- SETTINGS -->
   <section class="page" id="p-settings">
     <div class="head"><div><h1>Settings</h1></div></div>
-    <div class="label" style="margin-top:0">Your mornings</div>
+    <div class="label" style="margin-top:0">Make sure alarms ring <span id="ckSub"></span></div>
+    <div class="intro">A web app rings only while it's open. Allow these once, then leave Wacky open or in the background.</div>
+    <div class="progress" id="progress"></div>
+    <div class="box" id="checks" style="margin-top:10px"></div>
+    <button class="btn" onclick="testAlarm()">Ring a test alarm in 10 seconds</button>
+    <div class="note">Keep Wacky open. It rings in 10 seconds.</div>
+    <div class="label">Your mornings</div>
     <div class="box"><div class="stats" id="stats" style="border:0;border-radius:0"></div><div class="week" id="week"></div></div>
     <div class="label">Alarms</div>
     <div class="box" id="setBox"></div>
@@ -568,8 +569,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
   <button class="on" data-p="alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.6M4 5.5 6.8 3M20 5.5 17.2 3"/></svg>Alarms</button>
   <button data-p="daybeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3.5v17"/><circle cx="6" cy="7" r="2.2" fill="currentColor"/><circle cx="6" cy="17" r="2.2"/><path d="M11 7h9M11 17h6"/></svg>Daybeat</button>
   <button data-p="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 4.5 8 5 8 9s-8 4.5-8 9M16 3c0 4.5-8 5-8 9s8 4.5 8 9"/></svg>Timer</button>
-  <button data-p="check"><span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.5"/></svg>Check</button>
-  <button data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h4M12 17h8"/><circle cx="15" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
+  <button data-p="settings"><span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h4M12 17h8"/><circle cx="15" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
 </nav>
 
 <div class="scrim" id="scrim" onclick="closeSheets()"></div>
@@ -635,6 +635,9 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
   <div class="bd" id="dbTplBody"></div></div>
 
 <button class="fab" id="fab" onclick="openEdit()" aria-label="New alarm"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8 2.5v11M2.5 8h11"/></svg>New</button>
+
+<div class="sheet" id="allow"><div class="grab"></div><div class="hd"><span style="width:64px"></span><b>Let Wacky ring</b><button onclick="allowLater()">Later</button></div>
+  <div class="bd" id="allowBody"></div></div>
 
 <div id="toast"></div>
 
@@ -741,7 +744,7 @@ function applyTheme() {
 }
 
 let page = 'alarms';
-const ORDER = ['alarms', 'daybeat', 'timer', 'check', 'settings'];
+const ORDER = ['alarms', 'daybeat', 'timer', 'settings'];
 function moveInd() {
   const nav = $('#nav'), b = nav.querySelector('button.on'), ind = nav.querySelector('.ind'); if (!b || !ind) return;
   const wide = matchMedia('(min-width: 900px)').matches;
@@ -759,8 +762,7 @@ function go(p) {
   document.querySelectorAll('.page').forEach(s => { const on = s.id === 'p-' + p; s.classList.toggle('on', on); s.classList.remove('from-r', 'from-l'); if (on) { void s.offsetWidth; s.classList.add(dir); enter(s); } });
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   moveInd();
-  if (p === 'check') renderCheck();
-  if (p === 'settings') renderSettings();
+  if (p === 'settings') { renderSettings(); renderCheck(); }
   if (p === 'timer') { if (!$('#tH').children.length) buildTimerForm(); renderTimers(); }
   if (p === 'daybeat') renderDay();
   $('#fab').classList.toggle('hide', p !== 'alarms');
@@ -1236,13 +1238,15 @@ function checks() {
 }
 function badge() {
   const bad = checks().list.filter(c => c.ok === false && !c.soft).length;
-  document.querySelector('nav button[data-p="check"]').classList.toggle('alert', bad > 0);
+  document.querySelector('nav button[data-p="settings"]').classList.toggle('alert', bad > 0);
 }
 function renderCheck() {
   const { list } = checks(), counted = list.filter(c => c.ok !== null), good = counted.filter(c => c.ok).length;
+  const nb = list.filter(c => c.ok === false && !c.soft).length;
+  $('#ckSub').textContent = nb ? `${nb} to allow` : 'all set';
   $('#progress').innerHTML = `<div class="row1"><b class="big">${good} of ${counted.length}</b><span>${good === counted.length ? 'All set' : 'ready'}</span></div><div class="bar"><i style="width:${good / counted.length * 100}%"></i></div>`;
   $('#checks').innerHTML = list.map(c => `<div class="item" data-k="${c.k}"><div class="tx"><b>${c.t}</b><small>${c.d}</small></div>
-    ${c.ok ? '<span class="ok">✓</span>' : c.k === 'volume' ? '<span class="fix soft">Turn up</span>' : c.ok === null ? '<span class="fix soft">Open</span>' : '<span class="fix">Fix</span>'}</div>`).join('');
+    ${c.ok ? '<span class="ok">✓</span>' : c.k === 'volume' ? '<span class="fix soft">Turn up</span>' : c.ok === null ? '<span class="fix soft">Open</span>' : '<span class="fix">Allow</span>'}</div>`).join('');
   $('#checks').querySelectorAll('.item').forEach(row => row.onclick = () => {
     const k = row.dataset.k, c = list.find(c => c.k === k); if (c.ok) return;
     hap('tap');
@@ -1251,6 +1255,21 @@ function renderCheck() {
   });
   badge();
 }
+let allowShown = false;
+function blocked() { return checks().list.filter(c => c.ok === false && !c.soft); }
+function drawAllow() {
+  const list = blocked();
+  if (!list.length) { closeSheets(); toast('All allowed. Your alarms will ring.'); hap('confirm'); return; }
+  $('#allowBody').innerHTML = `<div class="allowHero"><div class="ic">🔔</div><p>${list.length === 1 ? 'One thing is' : list.length + ' things are'} blocked on this ${typeof isWeb !== 'undefined' && isWeb ? 'browser' : 'phone'}. Allow ${list.length === 1 ? 'it' : 'them'} so your alarms always ring on time.</p></div>
+    <div class="box">${list.map(c => `<div class="item" data-k="${c.k}"><div class="tx"><b>${c.t}</b><small>${c.d}</small></div><span class="fix">Allow</span></div>`).join('')}</div>
+    <div class="note" style="margin-top:12px">You can always do this later in Settings.</div>`;
+  $('#allowBody').querySelectorAll('.item').forEach(row => row.onclick = () => { hap('tap'); Wacky.fix(row.dataset.k); setTimeout(() => stack.includes('allow') && drawAllow(), 700); });
+}
+function showAllow() {
+  if (allowShown || stack.length || !blocked().length) return;
+  allowShown = true; drawAllow(); openSheet('allow');
+}
+function allowLater() { hap('tick'); closeSheets(); toast('Find these any time in Settings'); }
 function testAlarm() { hap('confirm'); Wacky.test(10); toast('Test alarm in 10 seconds. Lock your phone.'); }
 
 /* ---------- settings ---------- */
@@ -1435,7 +1454,7 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true });
 
 /* ---------- start ---------- */
-window.wackyRefresh = () => { render(); if (page === 'check') renderCheck(); if (page === 'settings') renderSettings(); if (page === 'timer') renderTimers(); };
+window.wackyRefresh = () => { render(); if (page === 'settings') { renderSettings(); renderCheck(); } if (stack.includes('allow')) drawAllow(); if (page === 'timer') renderTimers(); };
 setInterval(() => { renderNext(); if (blocks.length && page === 'daybeat') renderDay(); }, 30000);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 applyTheme(); render();
@@ -1499,7 +1518,16 @@ let splashDone = () => {};
   splashDone = leave;
   ck.onclick = e => { e.stopPropagation(); if (leaving) return; ringClock(ck, true); ripple(); };
   sp.onclick = leave;
+  // The full show once a day; after that a quick one, so opening Wacky is fast
+  const today = iso(new Date()), quick = !still && store.getItem('introDay') === today;
+  store.setItem('introDay', today);
   if (still) { setHands(ck, new Date()); sp.classList.add('up', 'words'); T(leave, 900); }
+  else if (quick) {
+    T(() => setHands(ck, new Date(), 1), 30);
+    T(() => ringClock(ck, true), 150);
+    T(() => sp.classList.add('up', 'words'), 280);
+    T(leave, 820);
+  }
   else {
     T(() => setHands(ck, new Date(), 2), 60);          // hands spin round to the real time
     T(() => { ringClock(ck, true); ripple(); }, 280);   // ring!
@@ -1507,8 +1535,8 @@ let splashDone = () => {};
     T(() => sp.classList.add('words'), 1100);            // …and the name pops in
     T(leave, 2400);
   }
-  // First launch: if the phone could block alarms, show the Check tab
-  if (!store.getItem('seenCheck')) { store.setItem('seenCheck', '1'); if (checks().list.some(c => c.ok === false && !c.soft)) setTimeout(() => { if (page === 'alarms' && !stack.length && !document.querySelector('input:focus')) go('check'); }, 3500); }
+  // Each time Wacky opens: if something could stop alarms from ringing, ask to allow it
+  setTimeout(showAllow, still ? 1400 : quick ? 1500 : 2900);
 })();
 
 // Long-press shortcuts on the app icon (Android already did the work)
