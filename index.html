@@ -444,6 +444,23 @@ button.aempty:active{transform:scale(.98);border-color:var(--red)}
 .dbf button.pri{background:var(--red);color:#fff;box-shadow:0 10px 22px -12px rgba(255,77,46,.8)}
 .dbf button:active{transform:scale(.97)}
 
+.dstrip{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);text-align:left;transition:transform .14s}
+.dstrip:active{transform:scale(.98)}
+.dstrip .ic{flex:none;width:40px;height:40px;border-radius:13px;background:var(--redSoft);display:grid;place-items:center;font-size:19px}
+.dstrip .tx{flex:1;min-width:0}
+.dstrip b{display:block;font-size:15px;font-weight:700}
+.dstrip small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dstrip .go2{flex:none;font-size:13.5px;font-weight:700;color:var(--red)}
+.dmaster{margin:6px 6px 0;border-radius:16px;background:var(--soft)}
+.tprev{text-align:center;padding:4px 10px 16px}
+.tprev i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border-radius:18px;background:var(--soft);font-style:normal;font-size:28px}
+.tprev b{display:block;font-size:19px}
+.tprev small{display:block;font-size:13.5px;color:var(--ink2);margin-top:4px;line-height:1.45}
+.tpr .tck{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--red);color:#fff;font-size:13px;font-weight:900;transition:background-color .15s}
+.tpr.off .tck{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.tpr.off .tx{opacity:.5}
+.tback{display:block;width:100%;padding:14px;margin-top:6px;font-weight:700;color:var(--ink2)}
+
 /* smoother everywhere */
 .page,.sheet .bd{overscroll-behavior:contain}
 .page.on{animation:in .34s cubic-bezier(.2,.8,.25,1)}
@@ -564,6 +581,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
     <div class="acards" id="calList"></div>
     <div class="label">Repeating <span id="cntRep"></span></div>
     <div class="acards" id="repList"></div>
+    <button class="dstrip" id="dstrip" onclick="go('daybeat')"></button>
   </section>
 
   <!-- DAYBEAT -->
@@ -893,6 +911,10 @@ function renderList() {
   $('#calList').innerHTML = cal.length ? cal.map(card).join('') : `<button class="aempty" onclick="quickCal()"><span class="pl">+</span><b>Add a date</b>Pick a day and a time. It rings once, then turns itself off.</button>`;
   $('#repList').innerHTML = rep.length ? rep.map(card).join('') : `<button class="aempty" onclick="openEdit()"><span class="pl">+</span><b>Add a repeating alarm</b>Daily, weekdays, weekly or monthly.</button>`;
   seen = new Set(alarms.map(a => a.id));
+  // Daybeat blocks ring too: say so here, so no alarm is a mystery
+  const ds = $('#dstrip'), dOn = blocks.filter(b => b.enabled), dNext = dOn.filter(b => b.nextAt).sort((x, y) => x.nextAt - y.nextAt)[0];
+  ds.style.display = blocks.length ? '' : 'none';
+  if (blocks.length) ds.innerHTML = `<span class="ic">⏱</span><span class="tx"><b>Daybeat · ${dOn.length ? `${dOn.length} alarm${dOn.length > 1 ? 's' : ''} on` : 'alarms paused'}</b><small>${dNext ? `Next: ${esc(dNext.emoji || '')} ${esc(dNext.label)} at ${fmtS(dNext.hour, dNext.minute)}` : 'Nothing will ring from your plan'}</small></span><span class="go2">Manage ›</span>`;
   document.querySelectorAll('#p-alarms .acard').forEach(el => {
     const id = el.dataset.id; let lp;
     el.onpointerdown = () => { lp = setTimeout(() => { lp = null; hap('long'); openMenu(id); }, 480); };
@@ -1485,7 +1507,9 @@ function renderDay() {
   if (fold) rows += `<div class="tr fold" id="dbFold"><div class="at"></div><div class="rail"><i class="dot">✓</i></div><div class="what"><div><small>${done.length} done today · show</small></div></div><span></span></div>`;
   rows += list.filter(b => !(fold && doneIds.has(b.id))).map(row).join('');
   rows += `<div class="tr add" id="dbAdd"><div class="at"></div><div class="rail"><i class="dot"></i></div><div class="what"><div><b>Add a block</b></div></div><span></span></div>`;
-  if (!paint(el, hero + `<div class="dprog"><i style="width:${pct}%"></i></div><div class="tl">${rows}</div>`)) return;
+  const allOn = list.every(b => b.enabled), anyOn = list.some(b => b.enabled);
+  const master = `<div class="row tap dmaster" id="dbAll"><div class="tx"><b>Alarms for this plan</b><small>${anyOn ? (allOn ? `All ${list.length} blocks ring` : `${list.filter(b => b.enabled).length} of ${list.length} blocks ring`) : 'Paused. Blocks stay, nothing rings.'}</small></div><div class="sw ${anyOn ? 'on' : ''}"></div></div>`;
+  if (!paint(el, hero + `<div class="dprog"><i style="width:${pct}%"></i></div>` + master + `<div class="tl">${rows}</div>`)) return;
   el.querySelectorAll('.tr[data-id]').forEach(r => {
     const b = blocks.find(x => x.id === r.dataset.id);
     r.onclick = e => {
@@ -1499,6 +1523,13 @@ function renderDay() {
       openBlock(b);
     };
   });
+  $('#dbAll').onclick = () => {
+    const on = !anyOn; hap(on ? 'confirm' : 'tick');
+    $('#dbAll .sw').classList.toggle('on', on);
+    list.forEach(b => { if (b.enabled !== on) Wacky.setEnabled(b.id, on); });
+    toast(on ? `All ${list.length} Daybeat alarms are on` : 'Daybeat alarms paused. Your plan is kept.');
+    setTimeout(render, 260);
+  };
   const fd = $('#dbFold'); if (fd) fd.onclick = () => { hap('tick'); dbShowDone = true; renderDay(); };
   $('#dbAdd').onclick = () => openBlock();
 }
@@ -1532,7 +1563,7 @@ function drawBlock() {
 }
 function blockAlarm(b) {   // a Daybeat block saved as a real alarm
   const base = DEFAULTS();
-  return Object.assign(base, { sound: 'wacky:chimes', soundName: 'Temple chimes', snoozeMin: 5, snoozeMax: 2, wakeCheck: false }, b, { routine: true });
+  return Object.assign(base, { sound: 'wacky:chimes', soundName: 'Temple chimes', snoozeMin: 5, snoozeMax: 0, wakeCheck: false, mission: 'none' }, b, { routine: true });
 }
 function saveBlock() {
   bd.label = (bd.label || '').trim();
@@ -1542,11 +1573,30 @@ function saveBlock() {
   hap('confirm'); closeSheets(); render();
   toast(a.enabled && next ? `${a.label} set. Alarm rings in ${until(next)}` : `${a.label} added`);
 }
-function useTemplate(k) {
+let tplPick = null;
+function useTemplate(k) {   // show the plan first; nothing is added until "Add"
+  const t = TEMPLATES.find(x => x.k === k); if (!t) return;
+  hap('tap'); tplPick = { k, on: t.b.map(() => true) };
+  drawTplPreview(); if (!stack.includes('dbTpl')) openSheet('dbTpl');
+}
+function drawTplPreview() {
+  const t = TEMPLATES.find(x => x.k === tplPick.k), n = tplPick.on.filter(Boolean).length;
+  $('#dbTplBody').innerHTML = `<div class="tprev"><i>${t.i}</i><b>${t.t}</b><small>Each block you keep rings an alarm at its time. Untick any you don't want.</small></div>
+    <div class="box">${t.b.map(([tm, e, l, dd], i) => { const [h, m] = tm.split(':').map(Number);
+      return `<div class="row tap tpr${tplPick.on[i] ? '' : ' off'}" data-i="${i}"><span class="tck">${tplPick.on[i] ? '✓' : ''}</span><div class="tx"><b>${e} ${esc(l)}</b><small>${fmtS(h, m)} · ${daysWord(dd)}</small></div></div>`; }).join('')}</div>
+    <button class="go" id="tplAdd" ${n ? '' : 'disabled'}>${n ? `Add ${n} block${n > 1 ? 's' : ''} with alarms` : 'Pick at least one'}</button>
+    <button class="tback" id="tplBack">Back to plans</button>`;
+  $('#dbTplBody').querySelectorAll('.tpr').forEach(r => r.onclick = () => { hap('tick'); const i = +r.dataset.i; tplPick.on[i] = !tplPick.on[i]; drawTplPreview(); });
+  $('#tplAdd').onclick = () => addTemplate(tplPick.k, tplPick.on);
+  $('#tplBack').onclick = () => { tplPick = null; openTemplates(); };
+  $('#dbTplBody').scrollTop = 0;
+}
+function addTemplate(k, keep) {
   const t = TEMPLATES.find(x => x.k === k); if (!t) return;
   const have = new Set(blocks.map(b => b.label.toLowerCase() + blockMin(b)));
   let n = 0;
-  t.b.forEach(([tm, e, l, d]) => {
+  t.b.forEach(([tm, e, l, d], i) => {
+    if (keep && !keep[i]) return;
     const [h, m] = tm.split(':').map(Number);
     if (have.has(l.toLowerCase() + (h * 60 + m))) return;
     Wacky.save(JSON.stringify(blockAlarm({ hour: h, minute: m, emoji: e, label: l, days: d.slice(), enabled: true }))); n++;
@@ -1555,7 +1605,7 @@ function useTemplate(k) {
   toast(n ? `${t.t}: ${n} blocks added, each with an alarm` : 'Those blocks are already in your plan');
 }
 function openTemplates() {
-  hap('tap');
+  hap('tap'); tplPick = null;
   $('#dbTplBody').innerHTML = `<div class="hint" style="margin:2px 2px 4px">Add a ready-made plan. You can change or remove any block after.</div>
     <div class="tpls" style="padding:10px 0">${TEMPLATES.map(tplRow).join('')}</div>
     ${blocks.length ? `<button class="del" id="dbClear" style="margin-top:10px">Clear the whole plan</button>` : ''}`;
@@ -1564,7 +1614,7 @@ function openTemplates() {
     const old = blocks.map(b => ({ ...b })); old.forEach(b => Wacky.remove(b.id)); closeSheets(); render();
     toast('Plan cleared', { label: 'Undo', run: () => { old.forEach(b => { delete b.nextAt; delete b.snoozeAt; Wacky.save(JSON.stringify(b)); }); render(); } });
   };
-  openSheet('dbTpl');
+  if (!stack.includes('dbTpl')) openSheet('dbTpl');
 }
 
 /* ---------- ripples ---------- */

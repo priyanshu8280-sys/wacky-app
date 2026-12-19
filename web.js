@@ -3,7 +3,7 @@
  * (in front or in the background); a browser can't wake a closed web page. */
 (() => {
   if (window.__leaving) return;
-  const VERSION = '1.9.0';
+  const VERSION = '1.9.1';
   const P = 'wacky.';
   const L = (k, d) => { try { const v = JSON.parse(localStorage.getItem(P + k)); return v ?? d; } catch (e) { return d; } };
   const S = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} };
@@ -177,7 +177,7 @@
     notify(r);
     document.title = '⏰ ' + (alarm.label || (d.kind === 'timer' ? "Time's up" : 'Wacky'));
     if (alarm.vibrate !== false && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { const v = () => navigator.vibrate([600, 400, 600, 400, 1200]); v(); r.buzz = setInterval(v, 3200); }
-    const autoMs = d.kind === 'timer' && alarm.ringFor > 0 ? alarm.ringFor * 1000 : settings().autoSnoozeMin * 60000;
+    const autoMs = d.kind === 'timer' && alarm.ringFor > 0 ? alarm.ringFor * 1000 : alarm.routine ? 60000 : settings().autoSnoozeMin * 60000;
     r.auto = setTimeout(() => autoStop(r), autoMs);
     startSound(r);
   }
@@ -218,6 +218,7 @@
   function autoStop(r) {
     if (ring !== r) return;
     if (r.kind === 'timer') return end();
+    if (r.alarm.routine) { clearSnooze(r.id); return end(); }
     addHistory({ at: now(), id: r.id, event: 'missed' });
     if (r.kind !== 'check' && (r.alarm.snoozeMax ?? 3) > snoozeCount(r.id)) snooze(); else end();
   }

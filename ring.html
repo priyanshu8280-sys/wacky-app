@@ -115,6 +115,7 @@ tick(); setInterval(tick, 5000);
 $('#label').textContent = kind === 'check' ? 'Are you awake?' : (A.label || (kind === 'test' ? 'Test alarm' : 'Time to get up'));
 const tags = { snooze: 'Snoozed alarm', check: 'Wake-up check', test: 'Your alarm works' };
 if (tags[kind]) $('#tag').innerHTML = `<div class="tag">${tags[kind]}</div>`;
+else if (A.routine) $('#tag').innerHTML = `<div class="tag">${A.emoji ? A.emoji + ' ' : ''}Daybeat plan · change it in the Daybeat tab</div>`;
 
 const left = Ring.snoozeLeft(), sb = $('#snooze');
 if (left > 0) sb.innerHTML = `Snooze ${A.snoozeMin || 5} min <small>· ${left >= 50 ? 'no limit' : left + ' left'}</small>`;
