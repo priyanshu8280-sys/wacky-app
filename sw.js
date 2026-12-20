@@ -1,12 +1,14 @@
 // Offline: keep the app's files, serve them first, refresh them in the background
-const CACHE = 'wacky-1.10.0-7613064e';
+const CACHE = 'wacky-1.10.1-442e69b3';
 const FILES = ['./', 'index.html', 'ring.html', 'web.js', 'web-after.js', 'desktop.css', 'frame.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   // Online: always the newest files. Offline: the saved copy.
-  e.respondWith(fetch(e.request).then(r => {
+  // check with the server every time (no stale copy from the browser's own cache)
+  const req = e.request.mode === 'navigate' ? e.request : new Request(e.request, { cache: 'no-cache' });
+  e.respondWith(fetch(req).then(r => {
     if (r.ok) { const c = r.clone(); caches.open(CACHE).then(cc => cc.put(e.request, c)); }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match('index.html'))));

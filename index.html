@@ -577,7 +577,7 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 <meta name="apple-mobile-web-app-title" content="Wacky">
 <style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
 </style>
-<link rel="stylesheet" href="desktop.css">
+<link rel="stylesheet" href="desktop.css?v=1.10.1">
 </head>
 <body>
 
@@ -750,7 +750,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 
 <div id="toast"></div>
 
-<script src="web.js"></script>
+<script src="web.js?v=1.10.1"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
 function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
@@ -1761,7 +1761,7 @@ window.wackyShortcut = (what, n) => {
   }, 700);
 };
 </script>
-<script src="web-after.js"></script>
+<script src="web-after.js?v=1.10.1"></script>
 <script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
 </body>
 </html>
