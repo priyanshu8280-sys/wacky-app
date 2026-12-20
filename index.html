@@ -244,7 +244,7 @@ nav{contain:layout paint}
 .dnext .ic{flex:none;width:58px;height:58px;border-radius:18px;background:var(--redSoft);display:grid;place-items:center;font-size:28px}
 .dnext .m{flex:1;min-width:0}
 .dnext small{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--red);letter-spacing:.3px;text-transform:uppercase}
-.dnext small i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:beat 1.6s ease-in-out infinite}
+.dnext small i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:beat 1.6s ease-in-out 4}
 @keyframes beat{50%{transform:scale(1.6);opacity:.45}}
 .dnext b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:20px;font-weight:700;margin:3px 0 1px;line-height:1.2}
 .dnext span{font-size:13.5px;color:var(--ink2);font-weight:500}
@@ -463,6 +463,31 @@ button.aempty:active{transform:scale(.98);border-color:var(--red)}
 .tpr.off .tx{opacity:.5}
 .tback{display:block;width:100%;padding:14px;margin-top:6px;font-weight:700;color:var(--ink2)}
 
+
+/* home: two sections, each with an icon and title (outlined panels only on computers, see desktop.css) */
+.zone{--ac:var(--red);position:relative;margin-top:22px}
+.zh{display:flex;align-items:center;gap:10px;padding:0 2px 12px}
+.zi{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--ink2)}
+.zi svg{width:19px;height:19px}
+.zt{flex:1;min-width:0}
+.zt b{display:block;font-size:16px;font-weight:800}
+.zt small{display:block;font-size:12px;color:var(--ink2);margin-top:1px}
+.zr{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink3)}
+.page.enter .zone{animation:cardIn .5s cubic-bezier(.2,.8,.25,1) both}
+.page.enter .zone.zrep{animation-delay:.08s}
+/* a card that rings within the hour glows gently, a few times, then rests */
+.acard.soon{animation:soon 2.4s ease-in-out .6s 3}
+@keyframes soon{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 22%,transparent),0 12px 28px -14px rgba(0,0,0,.45)}}
+.acard.soon .cd span::after{content:" · soon";color:var(--ac)}
+/* switching an alarm on: a quick glow */
+.acard.lit{animation:lit .6s cubic-bezier(.2,.8,.25,1)}
+@keyframes lit{30%{transform:scale(1.02);box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 25%,transparent)}}
+#p-alarms .zone:first-of-type{margin-top:4px}
+
+/* battery: the numbers that change every second get their own layer, so the card around them isn't repainted */
+.acard{contain:layout style}
+.acard .cd b,#clkT{will-change:transform;contain:layout paint}
+
 /* smoother everywhere */
 .page,.sheet .bd{overscroll-behavior:contain}
 .page.on{animation:in .34s cubic-bezier(.2,.8,.25,1)}
@@ -579,10 +604,14 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
   <section class="page on" id="p-alarms">
     <div class="head"><div class="brand"><button id="logo" aria-label="Wacky: when is my next alarm?"></button><div><small id="today"></small><h1>Alarms</h1></div></div>
       <div class="nowclk" aria-label="Current time"><b class="big" id="clkT"></b><small id="clkA"></small></div></div>
-    <div class="label">On the calendar <span><span id="cntCal"></span><button class="lnk" onclick="quickCal()">+ Date</button></span></div>
-    <div class="acards" id="calList"></div>
-    <div class="label">Repeating <span id="cntRep"></span></div>
-    <div class="acards" id="repList"></div>
+    <section class="zone zcal">
+      <div class="zh"><span class="zi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="15.5" cy="15" r="1.4" fill="currentColor"/></svg></span><span class="zt"><b>On the calendar</b><small>Once, or on a date</small></span><span class="zr"><span id="cntCal"></span><button class="lnk" onclick="quickCal()">+ Date</button></span></div>
+      <div class="acards" id="calList"></div>
+    </section>
+    <section class="zone zrep">
+      <div class="zh"><span class="zi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a7 7 0 0 1 12-4.9L18 8"/><path d="M18 3.5V8h-4.5"/><path d="M20 13a7 7 0 0 1-12 4.9L6 16"/><path d="M6 20.5V16h4.5"/></svg></span><span class="zt"><b>Repeating</b><small>Daily, weekly, monthly</small></span><span class="zr" id="cntRep"></span></div>
+      <div class="acards" id="repList"></div>
+    </section>
     <button class="dstrip" id="dstrip" onclick="go('daybeat')"></button>
   </section>
 
@@ -899,8 +928,8 @@ function card(a) {
   const at = a.snoozeAt || (a.enabled ? a.nextAt : 0);
   const cd = at ? `<div class="cd"><span>Rings in</span><b data-at="${at}">${cdText(at - Date.now())}</b></div>`
     : `<div class="cd idle"><span>${a.enabled ? (a.date ? 'Date passed' : 'Not ringing') : 'Off'}</span></div>`;
-  const fresh = seen && !seen.has(a.id);
-  return `<div class="acard${a.enabled ? '' : ' off'}${fresh ? ' fresh' : ''}" data-id="${a.id}">
+  const fresh = seen && !seen.has(a.id), soon = at && at - Date.now() < 36e5;
+  return `<div class="acard${a.enabled ? '' : ' off'}${fresh ? ' fresh' : ''}${soon ? ' soon' : ''}" data-id="${a.id}">
     <div class="top"><div class="tm${f.t.length > 4 ? ' long' : ''}"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="sw ${a.enabled ? 'on' : ''}"></div></div>
     <div class="nm"><b>${esc(a.label || 'Alarm')}</b><small>${esc(when)}${note ? ` · <i>${esc(note)}</i>` : ''}</small></div>${cd}</div>`;
 }
@@ -913,6 +942,7 @@ function renderList() {
   $('#calList').innerHTML = cal.length ? cal.map(card).join('') : `<button class="aempty" onclick="quickCal()"><span class="pl">+</span><b>Add a date</b>Pick a day and a time. It rings once, then turns itself off.</button>`;
   $('#repList').innerHTML = rep.length ? rep.map(card).join('') : `<button class="aempty" onclick="openEdit()"><span class="pl">+</span><b>Add a repeating alarm</b>Daily, weekdays, weekly or monthly.</button>`;
   seen = new Set(alarms.map(a => a.id));
+  watchCountdowns();
   // Daybeat blocks ring too: say so here, so no alarm is a mystery
   const ds = $('#dstrip'), dOn = blocks.filter(b => b.enabled), dNext = dOn.filter(b => b.nextAt).sort((x, y) => x.nextAt - y.nextAt)[0];
   ds.style.display = blocks.length ? '' : 'none';
@@ -928,23 +958,28 @@ function renderList() {
     };
   });
 }
+// Countdowns off screen don't need updating every second
+const inView = new Set();
+const viewObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? inView.add(e.target) : inView.delete(e.target))) : null;
+function watchCountdowns() { if (!viewObs) return; viewObs.disconnect(); inView.clear(); document.querySelectorAll('#p-alarms [data-at]').forEach(b => viewObs.observe(b)); }
 // Update numbers in place; the ones that changed roll in from above
 const tmpl = document.createElement('div');
-function rollTo(el, html) {
+function rollTo(el, html, rollLast = true) {   // rollLast false: the last number (seconds) just changes, to save battery
   tmpl.innerHTML = html;
   const now = el.querySelectorAll('s'), want = tmpl.querySelectorAll('s');
   if (now.length !== want.length) { el.innerHTML = html; return; }
-  want.forEach((w, i) => { const c = now[i]; if (c.textContent !== w.textContent) { c.textContent = w.textContent; c.classList.remove('roll'); void c.offsetWidth; c.classList.add('roll'); } });
+  want.forEach((w, i) => { const c = now[i]; if (c.textContent !== w.textContent) { c.textContent = w.textContent; if (rollLast || i < want.length - 1) { c.classList.remove('roll'); void c.offsetWidth; c.classList.add('roll'); } } });
 }
 // The clock in the header and the countdowns in the boxes, every second
 function tick() {
+  if (document.hidden) return;   // nothing to update while Wacky isn't on screen
   const n = new Date(), h = n.getHours(), c24 = settings.clock24;
   const hh = c24 ? String(h).padStart(2, '0') : String(h % 12 || 12);
-  rollTo($('#clkT'), `<s>${hh}</s>:<s>${String(n.getMinutes()).padStart(2, '0')}</s><span>:<s>${String(n.getSeconds()).padStart(2, '0')}</s></span>`);
+  rollTo($('#clkT'), `<s>${hh}</s>:<s>${String(n.getMinutes()).padStart(2, '0')}</s><span>:<s>${String(n.getSeconds()).padStart(2, '0')}</s></span>`, false);   // seconds just change (rolling them every second costs battery)
   $('#clkA').textContent = c24 ? DAYN[n.getDay()] : (h < 12 ? 'AM' : 'PM');
   if (page !== 'alarms') return;
   let due = false;
-  document.querySelectorAll('#p-alarms [data-at]').forEach(b => { const left = +b.dataset.at - n.getTime(); if (left < -1500) due = true; rollTo(b, cdText(left)); });
+  document.querySelectorAll('#p-alarms [data-at]').forEach(b => { const left = +b.dataset.at - n.getTime(); if (left < -1500) due = true; if (!viewObs || inView.has(b) || left < 2000) rollTo(b, cdText(left), false); });
   if (due && !stack.length) render();
 }
 setInterval(tick, 1000);
@@ -957,7 +992,7 @@ function toggle(id) {
   if (on && next) toast(`Rings in ${until(next)}`);
   // Let the switch slide first, then redraw
   const el = $(`.acard[data-id="${id}"]`);
-  if (el) { el.classList.toggle('off', !on); el.querySelector('.sw').classList.toggle('on', on); clearTimeout(toggle.t); toggle.t = setTimeout(render, 260); } else render();
+  if (el) { el.classList.toggle('off', !on); el.querySelector('.sw').classList.toggle('on', on); if (on) { el.classList.remove('lit'); void el.offsetWidth; el.classList.add('lit'); } clearTimeout(toggle.t); toggle.t = setTimeout(render, 260); } else render();
 }
 
 function openMenu(id) {
@@ -1630,7 +1665,8 @@ document.addEventListener('pointerdown', e => {
 
 /* ---------- start ---------- */
 window.wackyRefresh = () => { render(); if (page === 'settings') { renderSettings(); renderCheck(); } if (stack.includes('allow')) drawAllow(); if (page === 'timer') renderTimers(); };
-setInterval(() => { renderNext(); if (blocks.length && page === 'daybeat') renderDay(); }, 30000);
+setInterval(() => { if (document.hidden) return; renderNext(); if (blocks.length && page === 'daybeat') renderDay(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); renderNext(); setHands(logoCk, new Date()); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 applyTheme(); render();
 requestAnimationFrame(() => { moveInd(); enter($('#p-alarms')); });
@@ -1659,7 +1695,7 @@ const logoCk = logo.querySelector('.ck');
 logoCk.querySelectorAll('.hand').forEach(h => h.style.transition = 'none');
 setHands(logoCk, new Date());
 requestAnimationFrame(() => logoCk.querySelectorAll('.hand').forEach(h => h.style.transition = ''));
-setInterval(() => setHands(logoCk, new Date()), 15000);
+setInterval(() => { if (!document.hidden) setHands(logoCk, new Date()); }, 15000);
 logo.onclick = () => {
   ringClock(logoCk, true);
   toast(nextAt ? `Next alarm rings in ${until(nextAt)}` : 'No alarms are on');

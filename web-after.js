@@ -53,7 +53,7 @@
     kids.slice(0, cut).forEach(k => L.append(k)); kids.slice(cut).forEach(k => R.append(k));
   }
   const q = s => document.querySelector(s);
-  columns('p-alarms', [...q('#p-alarms').querySelectorAll(':scope > .label')][1]);
+  columns('p-alarms', q('#p-alarms > .zone.zrep'));
   columns('p-timer', [...q('#p-timer').querySelectorAll(':scope > .sec')].find(k => k.textContent.trim() === 'Name'), [q('#tWrap')]);
   columns('p-settings', [...q('#p-settings').querySelectorAll(':scope > .label')][1]);
   // Settings: "Look" goes on the left, under your mornings

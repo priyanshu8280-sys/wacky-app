@@ -70,3 +70,9 @@
   #p-daybeat > * { max-width: 760px; }
   body:has(.fab:not(.hide)) #toast { bottom: 96px; }
 }
+
+/* computers: each section sits in a soft outlined panel */
+@media (min-width: 900px) {
+  #p-alarms .zone { margin-top: 0; padding: 16px 14px 14px; border-radius: 28px; border: 1.5px solid var(--line); background: color-mix(in srgb, var(--card) 40%, transparent); }
+  #p-alarms .colR .dstrip { margin-top: 14px; }
+}
