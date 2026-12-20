@@ -523,6 +523,7 @@ button.aempty:active{transform:scale(.98);border-color:var(--red)}
 #toast{justify-content:flex-start!important;align-items:center;transition:opacity .2s ease-out,transform .42s cubic-bezier(.3,1.5,.5,1)!important;transform:translateY(16px) scale(.94)}
 #toast.on{transform:none}
 #toast span{flex:1;min-width:0}
+#toast{touch-action:pan-y;user-select:none}
 #toast .ti{flex:none;width:30px;height:30px;margin:-4px 0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 16%,transparent);font-style:normal;font-size:16px}
 #toast.on .ti{animation:tiPop .5s cubic-bezier(.3,1.8,.5,1) .05s both}
 @keyframes tiPop{0%{transform:scale(.3) rotate(-25deg)}60%{transform:scale(1.15) rotate(8deg)}100%{transform:none}}
@@ -638,7 +639,7 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 <meta name="apple-mobile-web-app-title" content="Wacky">
 <style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
 </style>
-<link rel="stylesheet" href="desktop.css?v=1.12.0">
+<link rel="stylesheet" href="desktop.css?v=1.12.1">
 </head>
 <body>
 
@@ -810,7 +811,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 
 <div id="toast"></div>
 
-<script src="web.js?v=1.12.0"></script>
+<script src="web.js?v=1.12.1"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
 function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
@@ -912,13 +913,42 @@ function repeatText(days) {
   if (on.join() === '0,6') return 'Weekends';
   return on.map(i => DAYN[i]).join(', ');
 }
+function hideToast() { const t = $('#toast'); t.classList.remove('on'); t.style.pointerEvents = 'none'; }
+// swipe the message left or right to send it away
+(() => {
+  const t = $('#toast'); let sx = 0, dx = 0, down = false, base = '';
+  t.addEventListener('pointerdown', e => {
+    down = true; sx = e.clientX; dx = 0; t._swiped = false; clearTimeout(t._h);
+    base = getComputedStyle(t).transform; if (base === 'none') base = '';
+    t.style.transition = 'none'; try { t.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  t.addEventListener('pointermove', e => {
+    if (!down) return;
+    dx = e.clientX - sx; if (Math.abs(dx) > 6) t._swiped = true;
+    t.style.transform = `${base} translateX(${dx}px) rotate(${dx / 40}deg)`;
+    t.style.opacity = String(1 - Math.min(.85, Math.abs(dx) / 260));
+  });
+  const end = () => {
+    if (!down) return; down = false; t.style.transition = '';
+    if (Math.abs(dx) > 70) {
+      hap('tick');
+      t.style.transform = `${base} translateX(${Math.sign(dx) * innerWidth}px) rotate(${Math.sign(dx) * 8}deg)`; t.style.opacity = '0';
+      setTimeout(() => { hideToast(); t.style.transform = ''; t.style.opacity = ''; }, 280);
+    } else { t.style.transform = ''; t.style.opacity = ''; t._h = setTimeout(hideToast, 1800); }
+  };
+  t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
+  // a swipe is not a tap on Undo / Change
+  t.addEventListener('click', e => { if (t._swiped) { e.stopImmediatePropagation(); e.preventDefault(); t._swiped = false; } }, true);
+})();
 function toast(msg, action, icon) {
   const t = $('#toast');
   t.innerHTML = `${icon ? `<i class="ti">${icon}</i>` : ''}<span>${esc(msg)}</span>${action ? `<u>${esc(action.label)}</u>` : ''}`;
   t.classList.remove('on'); void t.offsetWidth;
-  t.style.pointerEvents = action ? 'auto' : 'none';
+  t.style.pointerEvents = 'auto';   // always touchable, so it can be swiped away
+  t.style.transform = ''; t.style.opacity = '';
   t.onclick = action ? () => { action.run(); t.classList.remove('on'); } : null;
-  t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => { t.classList.remove('on'); t.style.pointerEvents = 'none'; }, action ? 4000 : 2600);
+  t._life = action ? 4000 : 2600;
+  t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(hideToast, t._life);
 }
 
 function applyTheme() {
@@ -1989,7 +2019,7 @@ window.wackyShortcut = (what, n) => {
   }, 700);
 };
 </script>
-<script src="web-after.js?v=1.12.0"></script>
+<script src="web-after.js?v=1.12.1"></script>
 <script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
 </body>
 </html>
