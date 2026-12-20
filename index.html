@@ -338,12 +338,6 @@ nav{contain:layout paint}
 .aempty{grid-column:1/-1;padding:20px 18px;border-radius:22px;border:1.5px dashed var(--line);text-align:center;color:var(--ink2);font-size:14px;line-height:1.45}
 .aempty b{display:block;color:var(--ink);font-size:16px;margin-bottom:3px}
 .aempty u{text-decoration:none;color:var(--red);font-weight:700}
-#p-alarms{padding-bottom:calc(var(--sab) + 170px)}
-.fab{position:fixed;z-index:6;left:18px;bottom:calc(var(--sab) + 84px);display:flex;align-items:center;gap:8px;padding:15px 22px 15px 18px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:16px;box-shadow:0 12px 26px -10px color-mix(in srgb,var(--red) 75%,transparent);transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .2s}
-.fab svg{width:17px;height:17px}
-.fab:active{transform:scale(.94)}
-body:has(.fab:not(.hide)) #toast{bottom:calc(var(--sab) + 150px)}
-.fab.hide{opacity:0;transform:scale(.6) translateY(20px);pointer-events:none}
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 12px}
 .mgrid:not(:empty){padding:2px 12px 14px}
 .mgrid button{aspect-ratio:1;border-radius:50%;font-size:14px;font-weight:600;color:var(--ink2)}
@@ -383,8 +377,6 @@ s.roll{animation:roll .34s cubic-bezier(.2,.9,.25,1)}
 :where(.rh){position:relative}   /* never overrides a fixed or absolute element, like the New button */
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.16;pointer-events:none;transform:scale(0);animation:rip .55s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes rip{to{transform:scale(1);opacity:0}}
-.fab{animation:fabIn .5s .2s cubic-bezier(.3,1.4,.5,1) both}
-@keyframes fabIn{from{opacity:0;transform:scale(.6) translateY(16px)}}
 
 .allowHero{text-align:center;padding:6px 8px 16px}
 .allowHero .ic{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:var(--redSoft);display:grid;place-items:center;font-size:30px;animation:ring 1.4s .3s ease-in-out 2}
@@ -515,6 +507,46 @@ button.aempty:active{transform:scale(.98);border-color:var(--red)}
 .themes button.on{background:var(--soft);color:var(--ink)}
 .themes button.on i{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 20%,transparent),0 0 0 2.5px var(--bg),0 0 0 4.5px var(--red)}
 
+
+/* ---------- more life ---------- */
+/* swipe a card: it follows your finger, then springs back */
+.acard{touch-action:pan-y}
+.acard:not(.drag){transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .25s}
+.acard.drag{transition:none;z-index:3;cursor:grabbing}
+.acard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .15s}
+.acard[data-sw="on"]::before{opacity:1;background:color-mix(in srgb,var(--red) 12%,transparent)}
+.acard[data-sw="off"]::before{opacity:1;background:rgba(22,20,18,.07)}
+.acard::after{position:absolute;left:50%;top:50%;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.3px;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .15s,transform .28s cubic-bezier(.3,1.7,.5,1);box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.acard[data-sw="on"]::after{content:"🔔 Turn on";opacity:1;transform:translate(-50%,-50%) scale(1);background:var(--red);color:#fff}
+.acard[data-sw="off"]::after{content:"🔕 Turn off";opacity:1;transform:translate(-50%,-50%) scale(1);background:#161412;color:#fff}
+/* the pop-up message: springs in, with its icon bouncing */
+#toast{justify-content:flex-start!important;align-items:center;transition:opacity .2s ease-out,transform .42s cubic-bezier(.3,1.5,.5,1)!important;transform:translateY(16px) scale(.94)}
+#toast.on{transform:none}
+#toast span{flex:1;min-width:0}
+#toast .ti{flex:none;width:30px;height:30px;margin:-4px 0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 16%,transparent);font-style:normal;font-size:16px}
+#toast.on .ti{animation:tiPop .5s cubic-bezier(.3,1.8,.5,1) .05s both}
+@keyframes tiPop{0%{transform:scale(.3) rotate(-25deg)}60%{transform:scale(1.15) rotate(8deg)}100%{transform:none}}
+/* greeting next to the date */
+.greet{color:var(--ink3)}
+@media (max-width:429px){.greet{display:none}}   /* no room next to the date on narrow phones */
+.nowclk b{white-space:nowrap}
+.brand{min-width:0}
+#today{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes wave{20%{transform:rotate(-14deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}}
+/* switches squish a little when pressed */
+.sw::after{transition:transform .22s cubic-bezier(.3,1.4,.5,1),width .18s ease}
+.sw:active::after{width:30px}
+.sw.on:active::after{transform:translateX(14px)}
+.acard .sw:active::after{width:24px}
+.acard .sw.on:active::after{transform:translateX(10px)}
+
+
+/* hold to pick up a card, then drag it */
+.acard.held{transform:scale(1.035);box-shadow:0 18px 36px -16px rgba(0,0,0,.5);transition:transform .2s cubic-bezier(.3,1.5,.5,1),box-shadow .2s}
+.acard.lifted{transition:none!important;box-shadow:0 30px 60px -22px rgba(0,0,0,.6),0 0 0 2px color-mix(in srgb,var(--red) 45%,transparent);cursor:grabbing;will-change:transform}
+.aph{border-radius:22px;border:2px dashed color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 6%,transparent)}
+.aempty.dim{opacity:.35;transition:opacity .2s}
+
 /* smoother everywhere */
 .page,.sheet .bd{overscroll-behavior:contain}
 .page.on{animation:in .34s cubic-bezier(.2,.8,.25,1)}
@@ -606,7 +638,7 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 <meta name="apple-mobile-web-app-title" content="Wacky">
 <style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
 </style>
-<link rel="stylesheet" href="desktop.css?v=1.11.0">
+<link rel="stylesheet" href="desktop.css?v=1.12.0">
 </head>
 <body>
 
@@ -772,14 +804,13 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 <div class="sheet" id="dbTpl"><div class="grab"></div><div class="hd"><button onclick="closeSheets()">Close</button><b>Start your Daybeat</b><span style="width:64px"></span></div>
   <div class="bd" id="dbTplBody"></div></div>
 
-<button class="fab" id="fab" onclick="openEdit()" aria-label="New alarm"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8 2.5v11M2.5 8h11"/></svg>New</button>
 
 <div class="sheet" id="allow"><div class="grab"></div><div class="hd"><span style="width:64px"></span><b>Let Wacky ring</b><button onclick="allowLater()">Later</button></div>
   <div class="bd" id="allowBody"></div></div>
 
 <div id="toast"></div>
 
-<script src="web.js?v=1.11.0"></script>
+<script src="web.js?v=1.12.0"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
 function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
@@ -881,9 +912,10 @@ function repeatText(days) {
   if (on.join() === '0,6') return 'Weekends';
   return on.map(i => DAYN[i]).join(', ');
 }
-function toast(msg, action) {
+function toast(msg, action, icon) {
   const t = $('#toast');
-  t.innerHTML = `<span>${esc(msg)}</span>${action ? `<u>${esc(action.label)}</u>` : ''}`;
+  t.innerHTML = `${icon ? `<i class="ti">${icon}</i>` : ''}<span>${esc(msg)}</span>${action ? `<u>${esc(action.label)}</u>` : ''}`;
+  t.classList.remove('on'); void t.offsetWidth;
   t.style.pointerEvents = action ? 'auto' : 'none';
   t.onclick = action ? () => { action.run(); t.classList.remove('on'); } : null;
   t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => { t.classList.remove('on'); t.style.pointerEvents = 'none'; }, action ? 4000 : 2600);
@@ -920,7 +952,6 @@ function go(p) {
   if (p === 'settings') { renderSettings(); renderCheck(); }
   if (p === 'timer') { if (!$('#tKeys').children.length) buildTimerForm(); renderTimers(); }
   if (p === 'daybeat') renderDay();
-  $('#fab').classList.toggle('hide', p !== 'alarms');
   if (p === 'alarms') tick();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.p));
@@ -932,7 +963,9 @@ function render() {
   alarms = JSON.parse(Wacky.alarms());
   blocks = alarms.filter(a => a.routine); alarms = alarms.filter(a => !a.routine);
   const n = new Date();
-  $('#today').textContent = DAYN[n.getDay()] + ', ' + n.getDate() + ' ' + MONTHS[n.getMonth()];
+  const hr = n.getHours(), gr = hr >= 5 && hr < 12 ? ['Good morning', '☀️'] : hr >= 12 && hr < 17 ? ['Good afternoon', '🌤️'] : hr >= 17 && hr < 21 ? ['Good evening', '🌆'] : ['Good night', '🌙'];
+  const td = DAYN[n.getDay()] + ', ' + n.getDate() + ' ' + MONTHS[n.getMonth()] + '|' + gr[0];
+  if ($('#today').dataset.v !== td) { $('#today').dataset.v = td; $('#today').innerHTML = `${DAYN[n.getDay()]}, ${n.getDate()} ${MONTHS[n.getMonth()]} <span class="greet">· ${gr[0]}</span>`; }
   renderNext(); renderNaps(); renderList(); renderDay(); badge(); tick();
 }
 
@@ -982,7 +1015,9 @@ function card(a) {
     <div class="nm"><b>${esc(a.label || 'Alarm')}</b><small>${esc(when)}${note ? ` · <i>${esc(note)}</i>` : ''}</small></div>${cd}</div>`;
 }
 function renderList() {
-  const order = l => l.slice().sort((x, y) => (y.enabled - x.enabled) || ((x.snoozeAt || x.nextAt || 9e15) - (y.snoozeAt || y.nextAt || 9e15)) || (x.hour * 60 + x.minute - y.hour * 60 - y.minute));
+  const bytime = l => l.slice().sort((x, y) => (y.enabled - x.enabled) || ((x.snoozeAt || x.nextAt || 9e15) - (y.snoozeAt || y.nextAt || 9e15)) || (x.hour * 60 + x.minute - y.hour * 60 - y.minute));
+  const own = cardOrder(), rank = id => own.indexOf(id);
+  const order = l => own.length ? [...bytime(l.filter(a => rank(a.id) < 0)), ...l.filter(a => rank(a.id) >= 0).sort((x, y) => rank(x.id) - rank(y.id))] : bytime(l);
   const cal = order(alarms.filter(a => !isRep(a))), rep = order(alarms.filter(isRep));
   const on = l => l.filter(a => a.enabled).length;
   $('#cntCal').textContent = cal.length ? `${on(cal)} on` : '';
@@ -996,17 +1031,157 @@ function renderList() {
   const ds = $('#dstrip'), dOn = blocks.filter(b => b.enabled), dNext = dOn.filter(b => b.nextAt).sort((x, y) => x.nextAt - y.nextAt)[0];
   ds.style.display = blocks.length ? '' : 'none';
   if (blocks.length) ds.innerHTML = `<span class="ic">⏱</span><span class="tx"><b>Daybeat · ${dOn.length ? `${dOn.length} alarm${dOn.length > 1 ? 's' : ''} on` : 'alarms paused'}</b><small>${dNext ? `Next: ${esc(dNext.emoji || '')} ${esc(dNext.label)} at ${fmtS(dNext.hour, dNext.minute)}` : 'Nothing will ring from your plan'}</small></span><span class="go2">Manage ›</span>`;
-  document.querySelectorAll('#p-alarms .acard').forEach(el => {
-    const id = el.dataset.id; let lp;
-    el.onpointerdown = () => { lp = setTimeout(() => { lp = null; hap('long'); openMenu(id); }, 480); };
-    el.onpointerup = el.onpointercancel = el.onpointerleave = () => clearTimeout(lp);
-    el.onclick = e => {
-      if (lp === null) { lp = undefined; return; }
-      if (e.target.classList.contains('sw')) return toggle(id);
-      openEdit(alarms.find(a => a.id === id));
-    };
+  document.querySelectorAll('#p-alarms .acard').forEach(cardGestures);
+}
+
+/* ---------- card gestures: tap, swipe to switch, hold to pick up and drag ---------- */
+const cardOrder = () => { try { return JSON.parse(store.getItem('cardOrder') || '[]'); } catch (e) { return []; } };
+let dragging = null;
+// once a card is picked up, the page must not scroll under the finger
+document.addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, { passive: false });
+function cardGestures(el) {
+  const id = el.dataset.id; let lp, sx = 0, sy = 0, mode = '', justDone = false;
+  const done = () => { justDone = true; setTimeout(() => justDone = false, 80); };
+  el.onpointerdown = e => {
+    if (dragging) return;
+    sx = e.clientX; sy = e.clientY; mode = '';
+    lp = setTimeout(() => { if (mode) return; mode = 'held'; dragging = { el, pending: true }; hap('long'); el.classList.add('held'); }, 380);
+  };
+  el.onpointermove = e => {
+    if (e.pointerType === 'mouse' && !e.buttons) return;
+    const mx = e.clientX - sx, my = e.clientY - sy;
+    if (mode === 'drag') return dragMove(e);
+    if (mode === 'held') { if (Math.hypot(mx, my) > 8) { mode = 'drag'; dragStart(el, e); } return; }
+    if (mode === 'scroll') return;
+    if (mode === 'swipe') {
+      const w = el.offsetWidth, lim = w * .45, x = Math.abs(mx) > lim ? Math.sign(mx) * (lim + (Math.abs(mx) - lim) * .25) : mx;
+      el.style.transform = `translateX(${x}px) rotate(${x / w * 4}deg)`;
+      const pick = Math.abs(mx) > Math.min(80, w * .3) ? (mx > 0 ? 'on' : 'off') : '';
+      if (pick !== (el.dataset.sw || '')) { el.dataset.sw = pick; if (pick) hap('tick'); }
+      return;
+    }
+    if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3) { mode = 'swipe'; clearTimeout(lp); try { el.setPointerCapture(e.pointerId); } catch (x) {} el.classList.add('drag'); }
+    else if (Math.abs(my) > 10) { mode = 'scroll'; clearTimeout(lp); }
+  };
+  const end = e => {
+    clearTimeout(lp);
+    if (mode === 'held') { el.classList.remove('held'); dragging = null; done(); mode = ''; openMenu(id); return; }
+    if (mode === 'drag') { done(); mode = ''; dragEnd(); return; }
+    if (mode === 'swipe') {
+      done(); mode = '';
+      el.classList.remove('drag'); el.style.transform = '';
+      const pick = el.dataset.sw; el.dataset.sw = '';
+      if (!pick) return;
+      const a = alarms.find(x => x.id === id), on = pick === 'on';
+      if (a.enabled !== on) toggle(id, true);
+      else toast(`${a.label || 'Alarm'} is already ${on ? 'on' : 'off'}`, null, on ? '🔔' : '🔕');
+      return;
+    }
+    mode = '';
+  };
+  el.onpointerup = end;
+  el.onpointercancel = e => { if (mode === 'held') { clearTimeout(lp); el.classList.remove('held'); dragging = null; mode = ''; return; } end(e); };
+  el.onclick = e => {
+    if (justDone) return;
+    if (e.target.classList.contains('sw')) return toggle(id);
+    openEdit(alarms.find(a => a.id === id));
+  };
+}
+
+// --- dragging a picked-up card
+function flipFrom(before) {   // neighbours glide from where they were to where they are now
+  before.forEach((r, node) => {
+    if (!node.isConnected || node === dragging?.el) return;
+    const n = node.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top;
+    if (dx || dy) node.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
   });
 }
+const flipNodes = () => [...document.querySelectorAll('#p-alarms .acards > *, #p-alarms .zh, #dstrip')];
+const snap = () => new Map(flipNodes().map(n => [n, n.getBoundingClientRect()]));
+function dragStart(el, e) {
+  const r = el.getBoundingClientRect(), ph = document.createElement('div');
+  ph.className = 'aph'; ph.style.height = r.height + 'px';
+  const before = snap();
+  el.parentNode.insertBefore(ph, el);
+  dragging = { el, ph, r, ox: e.clientX - r.left, oy: e.clientY - r.top, x: e.clientX, y: e.clientY, from: el.parentNode.id, raf: 0 };
+  el.classList.remove('held'); el.classList.add('lifted');
+  el.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:60`;
+  try { el.setPointerCapture(e.pointerId); } catch (x) {}
+  document.addEventListener('pointermove', dragMove);
+  document.addEventListener('pointerup', dragEnd);
+  document.addEventListener('pointercancel', dragEnd);
+  flipFrom(before);
+  dragLoop();
+}
+function dragMove(e) { if (!dragging || !dragging.ph) return; dragging.x = e.clientX; dragging.y = e.clientY; }
+function dragLoop() {   // one update per frame: follow the finger, find the gap, scroll near the edges
+  const d = dragging; if (!d || !d.ph) return;
+  const { el, r, ph } = d, tx = d.x - d.ox - r.left, ty = d.y - d.oy - r.top;
+  el.style.transform = `translate(${tx}px,${ty}px) scale(1.04) rotate(${Math.max(-3, Math.min(3, (d.x - d.lastX || 0) * .4))}deg)`;
+  d.lastX = d.x;
+  const pg = $('#p-alarms'), edge = 90;
+  if (d.y < edge) pg.scrollTop -= Math.ceil((edge - d.y) / 6); else if (d.y > innerHeight - edge) pg.scrollTop += Math.ceil((d.y - innerHeight + edge) / 6);
+  // where would it go?
+  let target = null, after = false, grid = null;
+  for (const g of document.querySelectorAll('#calList, #repList')) {
+    const gr = g.getBoundingClientRect();
+    if (d.y < gr.top - 30 || d.y > gr.bottom + 30) continue;
+    grid = g;
+    for (const c of g.querySelectorAll('.acard:not(.lifted)')) {
+      // where the card sits in the layout (not where its glide animation currently shows it), so the gap never flickers
+      const lx = gr.left + c.offsetLeft - g.offsetLeft, ly = gr.top + c.offsetTop - g.offsetTop;
+      const cr = { left: lx, top: ly, right: lx + c.offsetWidth, bottom: ly + c.offsetHeight, width: c.offsetWidth };
+      if (d.x >= cr.left && d.x <= cr.right && d.y >= cr.top && d.y <= cr.bottom) { target = c; after = d.x > cr.left + cr.width / 2; break; }
+    }
+    break;
+  }
+  if (grid) {
+    const empty = grid.querySelector('.aempty');
+    let changed = false; const before = snap();
+    if (target) {
+      const ref = after ? target.nextSibling : target;
+      if (ref !== ph && ref !== ph.nextSibling || ph.parentNode !== grid) { grid.insertBefore(ph, ref === el ? el.nextSibling : ref); changed = true; }
+    } else if (ph.parentNode !== grid) {
+      if (empty) empty.after(ph); else grid.append(ph);
+      changed = true;
+    }
+    if (changed) { if (empty) empty.classList.toggle('dim', ph.parentNode === grid); hap('tick'); flipFrom(before); }
+  }
+  d.raf = requestAnimationFrame(dragLoop);
+}
+function dragEnd() {
+  const d = dragging; if (!d || !d.ph) { dragging = null; return; }
+  if (d.ending) return; d.ending = true;
+  document.removeEventListener('pointermove', dragMove); document.removeEventListener('pointerup', dragEnd); document.removeEventListener('pointercancel', dragEnd);
+  cancelAnimationFrame(d.raf);
+  const { el, ph, r } = d, to = ph.getBoundingClientRect();
+  el.style.transition = 'transform .26s cubic-bezier(.2,.8,.2,1)';
+  el.style.transform = `translate(${to.left - r.left}px,${to.top - r.top}px)`;
+  setTimeout(() => {
+    el.style.cssText = ''; el.classList.remove('lifted');
+    ph.replaceWith(el);
+    document.querySelectorAll('#p-alarms .aempty.dim').forEach(x => x.classList.remove('dim'));
+    dragging = null;
+    // remember the new order
+    const ids = [...document.querySelectorAll('#calList .acard, #repList .acard')].map(c => c.dataset.id);
+    store.setItem('cardOrder', JSON.stringify(ids));
+    const toRep = el.parentNode.id === 'repList', a = alarms.find(x => x.id === el.dataset.id);
+    if (a && (d.from === 'repList') !== toRep) moveSection(a, toRep);
+    else { hap('confirm'); render(); }
+  }, 270);
+}
+// a calendar alarm dropped into Repeating repeats every day; a repeating one dropped into the calendar rings once, on its next day
+function moveSection(a, toRep) {
+  const u = { ...a }; delete u.nextAt; delete u.snoozeAt;
+  const name = a.label || 'Alarm';
+  let msg;
+  if (toRep) { u.days = [true, true, true, true, true, true, true]; u.date = ''; u.monthDay = 0; msg = `${name} now repeats every day`; }
+  else { const nx = a.nextAt || nextOf(a) || Date.now() + 864e5; u.days = [false, false, false, false, false, false, false]; u.monthDay = 0; u.date = iso(new Date(nx)); msg = `${name} now rings once, on ${dateText(u.date)}`; }
+  Wacky.save(JSON.stringify(u));
+  hap('confirm'); render();
+  toast(msg, { label: 'Change', run: () => openEdit(alarms.find(x => x.id === a.id)) }, toRep ? '🔁' : '📅');
+}
+
 // Countdowns off screen don't need updating every second
 const inView = new Set();
 const viewObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? inView.add(e.target) : inView.delete(e.target))) : null;
@@ -1033,12 +1208,14 @@ function tick() {
 }
 setInterval(tick, 1000);
 
-function toggle(id) {
+function toggle(id, swiped) {
   const a = alarms.find(a => a.id === id); if (!a) return;
   const on = !a.enabled; a.enabled = on;
   hap(on ? 'confirm' : 'tick');
   const next = +Wacky.setEnabled(id, on);
-  if (on && next) toast(`Rings in ${until(next)}`);
+  const name = a.label || 'Alarm', when = fmtS(a.hour, a.minute);
+  toast(on ? `${name} (${when}) is on${next ? ' · rings in ' + until(next) : ''}` : `${name} (${when}) is off`,
+    swiped ? { label: 'Undo', run: () => toggle(id) } : null, on ? '🔔' : '🔕');
   // Let the switch slide first, then redraw
   const el = $(`.acard[data-id="${id}"]`);
   if (el) { el.classList.toggle('off', !on); el.querySelector('.sw').classList.toggle('on', on); if (on) { el.classList.remove('lit'); void el.offsetWidth; el.classList.add('lit'); } clearTimeout(toggle.t); toggle.t = setTimeout(render, 260); } else render();
@@ -1715,7 +1892,7 @@ document.addEventListener('animationend', e => {
 
 /* ---------- ripples ---------- */
 document.addEventListener('pointerdown', e => {
-  const host = e.target.closest('.acard,.naps button,.fab,.new,.tr,.chips button,.tpl,.go,.btn,.item,.row.tap,.dbf button,.menu button,.aempty');
+  const host = e.target.closest('.acard,.naps button,.new,.tr,.chips button,.tpl,.go,.btn,.item,.row.tap,.dbf button,.menu button,.aempty');
   if (!host || e.target.closest('.sw,.bell')) return;
   const r = host.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
   s.className = 'rip'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
@@ -1812,7 +1989,7 @@ window.wackyShortcut = (what, n) => {
   }, 700);
 };
 </script>
-<script src="web-after.js?v=1.11.0"></script>
+<script src="web-after.js?v=1.12.0"></script>
 <script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
 </body>
 </html>

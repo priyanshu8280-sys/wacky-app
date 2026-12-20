@@ -65,10 +65,7 @@
 @media (min-width: 900px) and (max-height: 640px) { .page { padding-top: 22px; } }
 
 @media (min-width: 900px) {
-  .fab { left: max(40px, calc(50% - 560px)); bottom: 22px; }
-  #p-alarms { padding-bottom: 130px; }
   #p-daybeat > * { max-width: 760px; }
-  body:has(.fab:not(.hide)) #toast { bottom: 96px; }
 }
 
 /* computers: each section sits in a soft outlined panel */
