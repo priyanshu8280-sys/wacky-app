@@ -55,9 +55,18 @@
   const q = s => document.querySelector(s);
   columns('p-alarms', q('#p-alarms > .zone.zrep'));
   columns('p-timer', [...q('#p-timer').querySelectorAll(':scope > .sec')].find(k => k.textContent.trim() === 'Name'), [q('#tWrap')]);
-  columns('p-settings', [...q('#p-settings').querySelectorAll(':scope > .label')][1]);
+  columns('p-settings', [...q('#p-settings').querySelectorAll(':scope > .label')][2]);
   // Settings: "Look" goes on the left, under your mornings
   const sl = q('#p-settings .colL'), sr = q('#p-settings .colR');
   if (sl && sr) { const look = [...sr.children].find(k => k.classList.contains('label') && /Look/.test(k.textContent)); if (look) { sl.append(look, q('#themeSeg')); } }
+  // Opening Wacky again (Start menu, a shortcut) brings back this window instead of a new one;
+  // a shortcut like "New alarm" then opens that screen here.
+  if ('launchQueue' in window) launchQueue.setConsumer(p => {
+    try {
+      const g = new URL(p.targetURL).searchParams.get('go');
+      if (g === 'new') wackyShortcut('new', 0); else if (g === 'timer' || g === 'timers') go('timer'); else if (g === 'settings' || g === 'daybeat') go(g);
+    } catch (e) {}
+  });
+
   badge();
 })();
