@@ -499,7 +499,7 @@ button.aempty:active{transform:scale(.98);border-color:var(--red)}
 :root.t-mid{ --bg:#000000; --card:#121214; --soft:#1E1E22; --ink:#F4F2FA; --ink2:#A29CB4; --ink3:#67627A; --line:#26262C; --red:#9D7BFF; --redSoft:#251A42; }
 #logo .ck .hand{stroke:var(--red)} #logo .ck .dot{fill:var(--red)}
 /* theme picker: colour swatches */
-.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 2px 9px;border-radius:16px;font-size:12px;font-weight:700;color:var(--ink2);transition:background-color .2s,color .2s,transform .14s}
 .themes button:active{transform:scale(.94)}
 .themes i{position:relative;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 20%,transparent);transition:box-shadow .2s}
@@ -661,7 +661,7 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 <meta name="apple-mobile-web-app-title" content="Wacky">
 <style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
 </style>
-<link rel="stylesheet" href="desktop.css?v=1.13.0">
+<link rel="stylesheet" href="desktop.css?v=1.13.1">
 </head>
 <body>
 
@@ -753,7 +753,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
     <div class="label">Alarms</div>
     <div class="box" id="setBox"></div>
     <div class="label">Look</div>
-    <div class="themes" id="themeSeg"><button data-v="auto"><i style="background:linear-gradient(135deg,#F4F1EA 50%,#141210 50%);--a:#FF4D2E"></i>Auto</button><button data-v="light"><i style="background:#F4F1EA;--a:#FF4D2E"></i>Light</button><button data-v="dark"><i style="background:#141210;--a:#FF4D2E"></i>Dark</button><button data-v="lavender"><i style="background:#F6F4FB;--a:#7C4DFF"></i>Lavender</button><button data-v="midnight"><i style="background:#000;--a:#9D7BFF"></i>Midnight</button></div>
+    <div class="themes" id="themeSeg"><button data-v="light"><i style="background:#F4F1EA;--a:#FF4D2E"></i>Light</button><button data-v="dark"><i style="background:#141210;--a:#FF4D2E"></i>Dark</button><button data-v="midnight"><i style="background:#000;--a:#9D7BFF"></i>Midnight</button></div>
     <div class="label">App</div>
     <div class="box"><div class="item" onclick="Wacky.checkUpdate()"><div class="tx"><b>Check for updates</b><small id="ver"></small></div><span class="fix soft">Check</span></div>
       <div class="item" onclick="eraseAll()"><div class="tx"><b style="color:var(--red)">Erase all alarms</b><small>Deletes every alarm, your Daybeat plan and saved timers. Your settings stay.</small></div><span class="fix" style="background:var(--redSoft);color:var(--red)">Erase</span></div></div>
@@ -836,7 +836,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 
 <div id="toast"></div>
 
-<script src="web.js?v=1.13.0"></script>
+<script src="web.js?v=1.13.1"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
 function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
@@ -977,6 +977,11 @@ function toast(msg, action, icon) {
 }
 
 function applyTheme() {
+  // three themes, and the one you pick stays until you change it (no more following the phone)
+  if (!['light', 'dark', 'midnight'].includes(settings.theme)) {
+    settings.theme = settings.theme === 'lavender' ? 'light' : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try { Wacky.saveSettings(JSON.stringify(settings)); } catch (e) {}
+  }
   const t = settings.theme, dark = t === 'dark' || t === 'midnight' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   const r = document.documentElement;
   r.classList.toggle('dark', dark); r.classList.toggle('t-lav', t === 'lavender'); r.classList.toggle('t-mid', t === 'midnight');
@@ -2092,8 +2097,8 @@ window.wackyShortcut = (what, n) => {
   }, 700);
 };
 </script>
-<script src="cloud.js?v=1.13.0"></script>
-<script src="web-after.js?v=1.13.0"></script>
+<script src="cloud.js?v=1.13.1"></script>
+<script src="web-after.js?v=1.13.1"></script>
 <script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>g==='settings'||g==='daybeat'?(splashDone(),go(g)):wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
 </body>
 </html>
