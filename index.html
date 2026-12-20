@@ -12,6 +12,7 @@
   --cond:"Roboto Condensed","Bahnschrift Condensed","Arial Narrow",Roboto,sans-serif;
   --body:Roboto,"Segoe UI",system-ui,sans-serif;
 }
+:root.t-lav{ --bg:#F6F4FB; --card:#FFFFFF; --soft:#ECE8F5; --ink:#1C1730; --ink2:#6A6385; --ink3:#A49EBA; --line:#E2DCEE; --red:#7C4DFF; --redSoft:#EEE7FF; }
 :root.dark{ --bg:#141210; --card:#1E1B18; --soft:#2A2622; --ink:#F4F1EA; --ink2:#A8A196; --ink3:#6E685F; --line:#2E2A25; --redSoft:#3A1E17; --greenSoft:#163126; --green:#3FCB8A; }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -146,7 +147,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .chips button small{font-weight:500;color:var(--ink2);margin-left:4px}
 .chips button.add{border-style:dashed;color:var(--ink2)}
 .chips button:active{background:var(--soft)}
-.go{width:100%;padding:18px;border-radius:18px;background:var(--red);color:#fff;font-size:17px;font-weight:800;margin-top:20px;box-shadow:0 8px 20px -10px rgba(255,77,46,.8)}
+.go{width:100%;padding:18px;border-radius:18px;background:var(--red);color:#fff;font-size:17px;font-weight:800;margin-top:20px;box-shadow:0 8px 20px -10px color-mix(in srgb,var(--red) 80%,transparent)}
 .go:active{transform:scale(.98)}
 .editing{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink2);margin:0 2px 10px}
 .editing button{color:var(--red);font-weight:700;font-size:14px}
@@ -198,8 +199,9 @@ nav{contain:layout paint}
 .col .pad{height:80px;scroll-snap-align:none}
 .colon{position:relative;font-family:var(--cond);font-weight:800;font-size:40px;color:var(--ink3)}
 .ap{position:relative;display:flex;flex-direction:column;gap:6px;margin-left:8px}
-.ap button{padding:9px 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--ink3)}
-.ap button.on{background:var(--ink);color:var(--bg)}
+.ap button{min-width:52px;padding:9px 12px;border-radius:12px;font-weight:800;font-size:14px;letter-spacing:.3px;background:#161412;color:#8A847A;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08);transition:background-color .2s,color .2s,transform .14s,box-shadow .2s}
+.ap button:active{transform:scale(.94)}
+.ap button.on{background:#fff;color:#161412;box-shadow:0 0 0 1.5px var(--line),0 6px 14px -8px rgba(0,0,0,.45)}
 .when{text-align:center;font-size:14px;color:var(--ink2);margin-top:10px}
 .when b{color:var(--ink)}
 
@@ -337,7 +339,7 @@ nav{contain:layout paint}
 .aempty b{display:block;color:var(--ink);font-size:16px;margin-bottom:3px}
 .aempty u{text-decoration:none;color:var(--red);font-weight:700}
 #p-alarms{padding-bottom:calc(var(--sab) + 170px)}
-.fab{position:fixed;z-index:6;left:18px;bottom:calc(var(--sab) + 84px);display:flex;align-items:center;gap:8px;padding:15px 22px 15px 18px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:16px;box-shadow:0 12px 26px -10px rgba(255,77,46,.75);transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+.fab{position:fixed;z-index:6;left:18px;bottom:calc(var(--sab) + 84px);display:flex;align-items:center;gap:8px;padding:15px 22px 15px 18px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:16px;box-shadow:0 12px 26px -10px color-mix(in srgb,var(--red) 75%,transparent);transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .2s}
 .fab svg{width:17px;height:17px}
 .fab:active{transform:scale(.94)}
 body:has(.fab:not(.hide)) #toast{bottom:calc(var(--sab) + 150px)}
@@ -413,7 +415,7 @@ s.roll{animation:roll .34s cubic-bezier(.2,.9,.25,1)}
 .tkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .tkeys button{height:56px;border-radius:16px;background:var(--soft);font-size:24px;font-weight:600;transition:transform .12s,background-color .2s}
 .tkeys button:active{transform:scale(.93);background:var(--line)}
-.tkeys .del{font-size:22px;color:var(--ink2)}
+.tkeys .kdel{font-size:22px;color:var(--ink2);margin:0}
 .go:disabled{opacity:.45;box-shadow:none}
 /* quick add on the calendar */
 button.aempty{display:block;width:100%;cursor:pointer;transition:transform .14s,border-color .2s}
@@ -443,7 +445,7 @@ button.aempty:active{transform:scale(.98);border-color:var(--red)}
 .tpl:active{transform:scale(.98);border-color:var(--red)}
 .dbf{display:flex;gap:8px;padding:14px}
 .dbf button{flex:1;padding:15px 0;border-radius:15px;font-weight:800;font-size:15.5px;background:var(--soft);transition:transform .14s}
-.dbf button.pri{background:var(--red);color:#fff;box-shadow:0 10px 22px -12px rgba(255,77,46,.8)}
+.dbf button.pri{background:var(--red);color:#fff;box-shadow:0 10px 22px -12px color-mix(in srgb,var(--red) 80%,transparent)}
 .dbf button:active{transform:scale(.97)}
 
 .dstrip{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);text-align:left;transition:transform .14s}
@@ -476,7 +478,7 @@ button.aempty:active{transform:scale(.98);border-color:var(--red)}
 .page.enter .zone{animation:cardIn .5s cubic-bezier(.2,.8,.25,1) both}
 .page.enter .zone.zrep{animation-delay:.08s}
 /* a card that rings within the hour glows gently, a few times, then rests */
-.acard.soon{animation:soon 2.4s ease-in-out .6s 3}
+.acard.glow{animation:soon 2.4s ease-in-out .6s 3}
 @keyframes soon{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 22%,transparent),0 12px 28px -14px rgba(0,0,0,.45)}}
 .acard.soon .cd span::after{content:" · soon";color:var(--ac)}
 /* switching an alarm on: a quick glow */
@@ -487,6 +489,31 @@ button.aempty:active{transform:scale(.98);border-color:var(--red)}
 /* battery: the numbers that change every second get their own layer, so the card around them isn't repainted */
 .acard{contain:layout style}
 .acard .cd b,#clkT{will-change:transform;contain:layout paint}
+
+/* the "new" card at the start of each section: same shape as an alarm, but light and inviting */
+.addTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 10px;border-radius:22px;border:1.5px dashed color-mix(in srgb,var(--ink) 16%,transparent);background:color-mix(in srgb,var(--card) 55%,transparent);color:var(--ink);text-align:center;transition:transform .18s cubic-bezier(.3,1.4,.5,1),border-color .2s,background-color .2s}
+:root:not(.dark) .addTile{background:rgba(255,255,255,.55);border-color:color-mix(in srgb,var(--ink) 14%,transparent)}
+.addTile .pl{display:grid;place-items:center;width:46px;height:46px;margin-bottom:8px;border-radius:50%;background:var(--red);color:#fff;box-shadow:0 10px 20px -10px color-mix(in srgb,var(--red) 85%,transparent);transition:transform .32s cubic-bezier(.3,1.6,.5,1)}
+.addTile .pl svg{width:22px;height:22px}
+.addTile b{font-size:15px;font-weight:700;letter-spacing:-.1px}
+.addTile small{font-size:12px;color:var(--ink2);line-height:1.35}
+.addTile:active{transform:scale(.97)}
+.addTile:active .pl{transform:rotate(90deg) scale(.9)}
+@media (hover:hover){ .addTile:hover{border-color:color-mix(in srgb,var(--red) 55%,transparent);transform:translateY(-2px)} .addTile:hover .pl{transform:scale(1.08)} }
+.acards{grid-auto-rows:1fr}   /* every row as tall as a card, so the + box matches the alarms */
+.page.enter .addTile{animation:cardIn .46s cubic-bezier(.2,.8,.25,1) both}
+
+/* Midnight: true black with purple (after the dark palette, so it wins) */
+:root.t-mid{ --bg:#000000; --card:#121214; --soft:#1E1E22; --ink:#F4F2FA; --ink2:#A29CB4; --ink3:#67627A; --line:#26262C; --red:#9D7BFF; --redSoft:#251A42; }
+#logo .ck .hand{stroke:var(--red)} #logo .ck .dot{fill:var(--red)}
+/* theme picker: colour swatches */
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.themes button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 2px 9px;border-radius:16px;font-size:12px;font-weight:700;color:var(--ink2);transition:background-color .2s,color .2s,transform .14s}
+.themes button:active{transform:scale(.94)}
+.themes i{position:relative;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 20%,transparent);transition:box-shadow .2s}
+.themes i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:16px;height:16px;border-radius:50%;background:var(--a);box-shadow:0 0 0 2.5px var(--bg)}
+.themes button.on{background:var(--soft);color:var(--ink)}
+.themes button.on i{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 20%,transparent),0 0 0 2.5px var(--bg),0 0 0 4.5px var(--red)}
 
 /* smoother everywhere */
 .page,.sheet .bd{overscroll-behavior:contain}
@@ -537,6 +564,8 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 #splash.leave::before{opacity:0}
 #splash.leave{pointer-events:none}
 #splash.out{opacity:0;transition:opacity .18s;pointer-events:none}
+#splash.bye{opacity:0;transform:scale(1.06);transition:opacity .34s cubic-bezier(.4,0,.2,1),transform .34s cubic-bezier(.4,0,.2,1);pointer-events:none}
+#splash.bye #shint{opacity:0;transition:opacity .1s}
 #sstage{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;transition:transform .55s cubic-bezier(.3,1.35,.5,1)}
 #sstage .ck{width:240px;height:240px}
 #splash.up #sstage{transform:translateY(-84px) scale(.66)}
@@ -561,7 +590,7 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 
 /* logo at the top of Alarms: tap it and it rings */
 .brand{display:flex;align-items:center;gap:12px}
-#logo{position:relative;width:48px;height:48px;border-radius:15px;background:var(--red);flex:none;box-shadow:0 6px 16px -6px rgba(255,77,46,.6);transition:transform .15s}
+#logo{position:relative;width:48px;height:48px;border-radius:15px;background:var(--red);flex:none;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--red) 60%,transparent);transition:transform .15s}
 #logo:active{transform:scale(.92)}
 #logo .ck{position:absolute;inset:-8px;width:64px;height:64px}
 @media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important} }
@@ -577,7 +606,7 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 <meta name="apple-mobile-web-app-title" content="Wacky">
 <style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
 </style>
-<link rel="stylesheet" href="desktop.css?v=1.10.1">
+<link rel="stylesheet" href="desktop.css?v=1.11.0">
 </head>
 <body>
 
@@ -667,7 +696,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
     <div class="label">Alarms</div>
     <div class="box" id="setBox"></div>
     <div class="label">Look</div>
-    <div class="seg" id="themeSeg"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+    <div class="themes" id="themeSeg"><button data-v="auto"><i style="background:linear-gradient(135deg,#F4F1EA 50%,#141210 50%);--a:#FF4D2E"></i>Auto</button><button data-v="light"><i style="background:#F4F1EA;--a:#FF4D2E"></i>Light</button><button data-v="dark"><i style="background:#141210;--a:#FF4D2E"></i>Dark</button><button data-v="lavender"><i style="background:#F6F4FB;--a:#7C4DFF"></i>Lavender</button><button data-v="midnight"><i style="background:#000;--a:#9D7BFF"></i>Midnight</button></div>
     <div class="label">App</div>
     <div class="box"><div class="item" onclick="Wacky.checkUpdate()"><div class="tx"><b>Check for updates</b><small id="ver"></small></div><span class="fix soft">Check</span></div></div>
     <div class="note" style="margin-top:16px">Wacky works offline. Your alarms stay in this browser.</div>
@@ -750,7 +779,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 
 <div id="toast"></div>
 
-<script src="web.js?v=1.10.1"></script>
+<script src="web.js?v=1.11.0"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
 function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
@@ -802,7 +831,21 @@ if (!window.Wacky) {
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const hap = k => { try { Wacky.haptic(k || 'tap') } catch (e) {} };
+let actx = null;
+function tapSound(k) {   // a short, soft "tick": you feel it more than hear it
+  if (settings && settings.tapSound === false) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime + 0.001, o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter();
+    const hi = k === 'confirm' ? 1500 : k === 'long' ? 520 : 1150;
+    o.type = 'triangle'; o.frequency.setValueAtTime(hi, t); o.frequency.exponentialRampToValueAtTime(hi * (k === 'confirm' ? 1.35 : 0.55), t + 0.035);
+    f.type = 'lowpass'; f.frequency.value = 3200;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(k === 'confirm' ? 0.07 : 0.05, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + (k === 'confirm' ? 0.09 : 0.05));
+    o.connect(f).connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.1);
+  } catch (e) {}
+}
+const hap = k => { tapSound(k); try { Wacky.haptic(k || 'tap') } catch (e) {} };
 let settings = JSON.parse(Wacky.settings());
 const D1 = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -847,8 +890,9 @@ function toast(msg, action) {
 }
 
 function applyTheme() {
-  const dark = settings.theme === 'dark' || (settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.classList.toggle('dark', dark);
+  const t = settings.theme, dark = t === 'dark' || t === 'midnight' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const r = document.documentElement;
+  r.classList.toggle('dark', dark); r.classList.toggle('t-lav', t === 'lavender'); r.classList.toggle('t-mid', t === 'midnight');
   if (!document.getElementById('splash') || document.getElementById('splash').classList.contains('out')) { try { Wacky.statusBar(dark); } catch (e) {} }
 }
 
@@ -867,6 +911,8 @@ addEventListener('resize', moveInd);
 function go(p) {
   if (p === page) return;
   const dir = ORDER.indexOf(p) > ORDER.indexOf(page) ? 'from-r' : 'from-l';
+  // leaving a page: one-time animations there are done, so they can't replay on the next visit
+  document.querySelectorAll('#p-' + page + ' .fresh, #p-' + page + ' .glow, #p-' + page + ' .lit').forEach(e => e.classList.remove('fresh', 'glow', 'lit'));
   page = p; hap('tick');
   document.querySelectorAll('.page').forEach(s => { const on = s.id === 'p-' + p; s.classList.toggle('on', on); s.classList.remove('from-r', 'from-l'); if (on) { void s.offsetWidth; s.classList.add(dir); enter(s); } });
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
@@ -918,6 +964,7 @@ function cdText(ms) {   // 9_000_000 -> "02:30:00", over a day -> "2d 04:10:05"
   const p = n => String(n).padStart(2, '0');
   return (dd ? `<u><s>${dd}d</s></u>` : '') + `<i><s>${p(h)}</s></i><em>:</em><i><s>${p(m)}</s></i><em>:</em><i><s>${p(s)}</s></i>`;
 }
+const glowed = new Set();
 function card(a) {
   const f = fmt(a.hour, a.minute), rep = isRep(a);
   let when = rep ? ruleText(a) : a.date ? dateText(a.date) : a.enabled && a.nextAt ? dayWord(a.nextAt) : 'Once';
@@ -928,8 +975,9 @@ function card(a) {
   const at = a.snoozeAt || (a.enabled ? a.nextAt : 0);
   const cd = at ? `<div class="cd"><span>Rings in</span><b data-at="${at}">${cdText(at - Date.now())}</b></div>`
     : `<div class="cd idle"><span>${a.enabled ? (a.date ? 'Date passed' : 'Not ringing') : 'Off'}</span></div>`;
-  const fresh = seen && !seen.has(a.id), soon = at && at - Date.now() < 36e5;
-  return `<div class="acard${a.enabled ? '' : ' off'}${fresh ? ' fresh' : ''}${soon ? ' soon' : ''}" data-id="${a.id}">
+  const fresh = seen && !seen.has(a.id), soon = at && at - Date.now() < 36e5, glow = soon && !glowed.has(a.id + at);
+  if (glow) glowed.add(a.id + at);
+  return `<div class="acard${a.enabled ? '' : ' off'}${fresh ? ' fresh' : ''}${soon ? ' soon' : ''}${glow ? ' glow' : ''}" data-id="${a.id}">
     <div class="top"><div class="tm${f.t.length > 4 ? ' long' : ''}"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="sw ${a.enabled ? 'on' : ''}"></div></div>
     <div class="nm"><b>${esc(a.label || 'Alarm')}</b><small>${esc(when)}${note ? ` · <i>${esc(note)}</i>` : ''}</small></div>${cd}</div>`;
 }
@@ -939,10 +987,11 @@ function renderList() {
   const on = l => l.filter(a => a.enabled).length;
   $('#cntCal').textContent = cal.length ? `${on(cal)} on` : '';
   $('#cntRep').textContent = rep.length ? `${on(rep)} on` : '';
-  $('#calList').innerHTML = cal.length ? cal.map(card).join('') : `<button class="aempty" onclick="quickCal()"><span class="pl">+</span><b>Add a date</b>Pick a day and a time. It rings once, then turns itself off.</button>`;
-  $('#repList').innerHTML = rep.length ? rep.map(card).join('') : `<button class="aempty" onclick="openEdit()"><span class="pl">+</span><b>Add a repeating alarm</b>Daily, weekdays, weekly or monthly.</button>`;
+  $('#calList').innerHTML = cal.length ? `<button class="addTile" onclick="quickCal()" aria-label="New date alarm"><i class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><b>New date</b><small>Pick a day and time</small></button>` + cal.map(card).join('') : `<button class="aempty" onclick="quickCal()"><span class="pl">+</span><b>Add a date</b>Pick a day and a time. It rings once, then turns itself off.</button>`;
+  $('#repList').innerHTML = rep.length ? `<button class="addTile" onclick="openEdit()" aria-label="New repeating alarm"><i class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><b>New repeating</b><small>Daily, weekly or monthly</small></button>` + rep.map(card).join('') : `<button class="aempty" onclick="openEdit()"><span class="pl">+</span><b>Add a repeating alarm</b>Daily, weekdays, weekly or monthly.</button>`;
   seen = new Set(alarms.map(a => a.id));
   watchCountdowns();
+  clearTimeout(renderList.t); renderList.t = setTimeout(() => document.querySelectorAll('#p-alarms .acard.fresh').forEach(c => c.classList.remove('fresh')), 700);
   // Daybeat blocks ring too: say so here, so no alarm is a mystery
   const ds = $('#dstrip'), dOn = blocks.filter(b => b.enabled), dNext = dOn.filter(b => b.nextAt).sort((x, y) => x.nextAt - y.nextAt)[0];
   ds.style.display = blocks.length ? '' : 'none';
@@ -1341,14 +1390,14 @@ function stepUnit(u, d) {
 })();
 function buildTimerForm() {
   tBuf = bufOf(td.total || 0);
-  $('#tKeys').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'].map(k => `<button data-k="${k}" class="${k === '⌫' ? 'del' : ''}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('');
+  $('#tKeys').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'].map(k => `<button data-k="${k}" class="${k === '⌫' ? 'kdel' : ''}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('');
   $('#tKeys').querySelectorAll('button').forEach(b => b.onclick = () => {
     const k = b.dataset.k; hap('tick');
     if (k === '⌫') tBuf = tBuf.slice(0, -1);
     else if (tBuf.length < 6 && (tBuf || +k)) tBuf = (tBuf + k).slice(0, 6).replace(/^0+/, '');
     drawDisp(k !== '⌫');
   });
-  const del = $('#tKeys .del'); let hold;
+  const del = $('#tKeys .kdel'); let hold;
   del.onpointerdown = () => { hold = setTimeout(() => { hap('long'); tBuf = ''; drawDisp(); }, 500); };
   del.onpointerup = del.onpointerleave = () => clearTimeout(hold);
   drawDisp();
@@ -1472,8 +1521,10 @@ function renderSettings() {
       <div class="hint" style="margin:2px 0 0">If your phone's alarm volume is lower, Wacky raises it while ringing.</div></div>
     <div class="blockrow"><div class="top">If nobody turns it off</div><div class="seg" id="auto"><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="30">30 min</button></div>
       <div class="hint" style="margin:8px 0 0">After this long it snoozes by itself.</div></div>
-    <div class="row" data-k="clock24"><div class="tx"><b>24-hour time</b></div><div class="sw ${settings.clock24 ? 'on' : ''}"></div></div>`;
-  $('#setBox').querySelectorAll('.row').forEach(r => r.onclick = () => { hap('tick'); settings[r.dataset.k] = !settings[r.dataset.k]; Wacky.saveSettings(JSON.stringify(settings)); renderSettings(); render(); });
+    <div class="row" data-k="clock24"><div class="tx"><b>24-hour time</b></div><div class="sw ${settings.clock24 ? 'on' : ''}"></div></div>
+    <div class="row" id="tapRow"><div class="tx"><b>Tap sounds</b><small>A soft click when you tap buttons</small></div><div class="sw ${settings.tapSound !== false ? 'on' : ''}"></div></div>`;
+  $('#tapRow').onclick = () => { settings.tapSound = settings.tapSound === false; Wacky.saveSettings(JSON.stringify(settings)); hap('tick'); $('#tapRow .sw').classList.toggle('on', settings.tapSound); };
+  $('#setBox').querySelectorAll('.row[data-k]').forEach(r => r.onclick = () => { hap('tick'); settings[r.dataset.k] = !settings[r.dataset.k]; Wacky.saveSettings(JSON.stringify(settings)); renderSettings(); render(); });
   const mv = $('#mv'), paint = () => { mv.style.setProperty('--p', ((mv.value - 20) / .8) + '%'); $('#mvTx').textContent = mv.value + '%'; };
   paint(); mv.oninput = () => { settings.minVolume = +mv.value; paint(); }; mv.onchange = () => Wacky.saveSettings(JSON.stringify(settings));
   seg($('#auto'), settings.autoSnoozeMin, v => { settings.autoSnoozeMin = +v; Wacky.saveSettings(JSON.stringify(settings)); renderSettings(); });
@@ -1654,6 +1705,14 @@ function openTemplates() {
   if (!stack.includes('dbTpl')) openSheet('dbTpl');
 }
 
+/* ---------- one-time animations ---------- */
+document.addEventListener('animationend', e => {
+  const el = e.target, n = e.animationName;
+  if (n === 'rowIn') el.classList.remove('fresh');
+  else if (n === 'lit') el.classList.remove('lit');
+  else if (n === 'soon') el.classList.remove('glow');
+});
+
 /* ---------- ripples ---------- */
 document.addEventListener('pointerdown', e => {
   const host = e.target.closest('.acard,.naps button,.fab,.new,.tr,.chips button,.tpl,.go,.btn,.item,.row.tap,.dbf button,.menu button,.aempty');
@@ -1711,33 +1770,25 @@ let splashDone = () => {};
   const ripple = () => { sp.classList.remove('rip-on'); void sp.offsetWidth; sp.classList.add('rip-on'); };
   const leave = () => {
     if (leaving) return; leaving = true; timers.forEach(clearTimeout);
-    sp.classList.add('words');
-    // shrink the red screen and the clock into the logo at the top
-    const r = logo.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
-    const ok = r.width > 0 && page === 'alarms';
-    const cx = ok ? r.left + r.width / 2 : vw / 2, cy = ok ? r.top + r.height / 2 : vh / 2;
-    sp.classList.add('leave');
-    // the red fades away while the clock glides into the logo (or just shrinks away if the logo isn't on screen)
-    $('#sstage').style.transform = ok ? `translate(${cx - vw / 2}px, ${cy - vh / 2}px) scale(${64 / 240})` : 'scale(.4)';
-    if (!ok) $('#sstage').style.opacity = 0;
-    setTimeout(() => {
-      sp.classList.add('out'); applyTheme();
-      if (ok) ringClock(logoCk);
-      setTimeout(() => sp.remove(), 200);
-    }, 560);
+    // A clean exit: the whole splash fades out with a slight zoom while the page comes in underneath.
+    // (Nothing new pops in on the way out, and the logo keeps its clock the whole time.)
+    sp.classList.add('bye');
+    applyTheme();
+    setTimeout(() => { if (page === 'alarms') ringClock(logoCk); }, 180);
+    setTimeout(() => sp.remove(), 380);
   };
   splashDone = leave;
   ck.onclick = e => { e.stopPropagation(); if (leaving) return; ringClock(ck, true); ripple(); };
   sp.onclick = leave;
   // The full show once a day; after that a quick one, so opening Wacky is fast
-  const today = iso(new Date()), quick = !still && store.getItem('introDay') === today;
-  store.setItem('introDay', today);
+  // remembered in the app's settings (saved to disk at once), so a quick reopen really is quick
+  const today = iso(new Date()), quick = !still && (settings.introDay === today || store.getItem('introDay') === today);
+  store.setItem('introDay', today); if (settings.introDay !== today) { settings.introDay = today; try { Wacky.saveSettings(JSON.stringify(settings)); } catch (e) {} }
   if (still) { setHands(ck, new Date()); sp.classList.add('up', 'words'); T(leave, 900); }
   else if (quick) {
-    T(() => setHands(ck, new Date(), 1), 30);
-    T(() => ringClock(ck, true), 150);
-    T(() => sp.classList.add('up', 'words'), 280);
-    T(leave, 820);
+    // quick open: the clock (already on screen from the launch) simply fades into your alarms
+    setHands(ck, new Date());
+    T(leave, 260);
   }
   else {
     T(() => setHands(ck, new Date(), 2), 60);          // hands spin round to the real time
@@ -1761,7 +1812,7 @@ window.wackyShortcut = (what, n) => {
   }, 700);
 };
 </script>
-<script src="web-after.js?v=1.10.1"></script>
+<script src="web-after.js?v=1.11.0"></script>
 <script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
 </body>
 </html>
