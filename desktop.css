@@ -73,3 +73,11 @@
   #p-alarms .zone { margin-top: 0; padding: 16px 14px 14px; border-radius: 28px; border: 1.5px solid var(--line); background: color-mix(in srgb, var(--card) 40%, transparent); }
   #p-alarms .colR .dstrip { margin-top: 14px; }
 }
+
+@media (min-width: 900px) {
+  #p-alarms .zone { margin-top: 18px; }
+  #p-alarms .zone:first-of-type { margin-top: 0; }
+  .zrep .acards > * { flex: 0 0 250px; }
+  .zrep .acards { margin: 0 -14px; padding: 2px 14px 10px; }
+  .zcal .acards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+}

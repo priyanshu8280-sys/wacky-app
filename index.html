@@ -570,6 +570,35 @@ button.aempty:active{transform:scale(.98);border-color:var(--red)}
 .acct-st.syncing .dot{background:#FFB020;animation:beat 1s ease-in-out 3}
 .acct-st.error .dot{background:var(--red)}
 
+
+/* home layout: repeating alarms scroll sideways in one row; calendar alarms fill the space below */
+.zrep .acards{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -18px;padding:2px 18px 10px;scroll-padding:0 18px;overscroll-behavior-x:contain}
+.zrep .acards::-webkit-scrollbar{display:none}
+.zrep .acards>*{flex:0 0 44%;scroll-snap-align:start;min-height:150px}
+.zrep .acards>.aempty{flex:1 0 100%}
+.zrep .acard{touch-action:pan-x pan-y}
+.zcal .acards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.zr .lnk,.zr button.lnk{color:var(--red);font-weight:800;padding:4px 10px;border-radius:999px;background:var(--redSoft)}
+.quick{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:18px;background:var(--card);border:1.5px solid var(--line)}
+.quick .qk{flex:none;font-size:13px;font-weight:800;color:var(--ink2)}
+.quick .qbtns{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.quick .qbtns::-webkit-scrollbar{display:none}
+.quick .qbtns button{flex:1 0 auto;padding:8px 10px;border-radius:999px;background:var(--redSoft);color:var(--red);font-weight:800;font-size:13px;transition:transform .14s}
+.quick .qbtns button:active{transform:scale(.93)}
+/* the bottom bar: frosted glass */
+nav{background:color-mix(in srgb,var(--bg) 58%,transparent)!important;backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:0 -10px 30px -18px rgba(0,0,0,.35)}
+/* simpler settings: the alarm checks fold into one row */
+.ckrow{display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer}
+.ckrow .tx{flex:1}
+.ckrow .tx b{display:block;font-size:15.5px;font-weight:700}
+.ckrow .tx small{display:block;font-size:13px;color:var(--green);font-weight:700;margin-top:2px}
+.ckwrap.warn .ckrow .tx small{color:var(--red)}
+.ckrow .chev{transition:transform .25s}
+.ckwrap.open .ckrow .chev{transform:rotate(90deg)}
+.ckmore{display:none;padding:0 12px 14px}
+.ckwrap.open .ckmore{display:block}
+.ckmore .progress{margin-bottom:10px}
+
 /* smoother everywhere */
 .page,.sheet .bd{overscroll-behavior:contain}
 .page.on{animation:in .34s cubic-bezier(.2,.8,.25,1)}
@@ -661,7 +690,7 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 <meta name="apple-mobile-web-app-title" content="Wacky">
 <style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
 </style>
-<link rel="stylesheet" href="desktop.css?v=1.13.1">
+<link rel="stylesheet" href="desktop.css?v=1.14.0">
 </head>
 <body>
 
@@ -688,15 +717,15 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
   <section class="page on" id="p-alarms">
     <div class="head"><div class="brand"><button id="logo" aria-label="Wacky: when is my next alarm?"></button><div><small id="today"></small><h1>Alarms</h1></div></div>
       <div class="nowclk" aria-label="Current time"><b class="big" id="clkT"></b><small id="clkA"></small></div></div>
-    <section class="zone zcal">
-      <div class="zh"><span class="zi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="15.5" cy="15" r="1.4" fill="currentColor"/></svg></span><span class="zt"><b>On the calendar</b><small>Once, or on a date</small></span><span class="zr"><span id="cntCal"></span><button class="lnk" onclick="quickCal()">+ Date</button></span></div>
-      <div class="acards" id="calList"></div>
-    </section>
     <section class="zone zrep">
       <div class="zh"><span class="zi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a7 7 0 0 1 12-4.9L18 8"/><path d="M18 3.5V8h-4.5"/><path d="M20 13a7 7 0 0 1-12 4.9L6 16"/><path d="M6 20.5V16h4.5"/></svg></span><span class="zt"><b>Repeating</b><small>Daily, weekly, monthly</small></span><span class="zr" id="cntRep"></span></div>
       <div class="acards" id="repList"></div>
     </section>
-    <button class="dstrip" id="dstrip" onclick="go('daybeat')"></button>
+    <section class="zone zcal">
+      <div class="zh"><span class="zi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="15.5" cy="15" r="1.4" fill="currentColor"/></svg></span><span class="zt"><b>On the calendar</b><small>Once, or on a date</small></span><span class="zr"><span id="cntCal"></span><button class="lnk" onclick="quickCal()">+ Date</button></span></div>
+      <div class="quick"><span class="qk">⚡ Quick alarm</span><div class="qbtns" id="quickRow"></div></div>
+      <div class="acards" id="calList"></div>
+    </section>
   </section>
 
   <!-- DAYBEAT -->
@@ -742,15 +771,17 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
     <div class="head"><div><h1>Settings</h1></div></div>
     <div class="label" style="margin-top:0">Account</div>
     <div class="box acct" id="acct"></div>
-    <div class="label">Make sure alarms ring <span id="ckSub"></span></div>
-    <div class="intro">A web app rings only while it's open. Allow these once, then leave Wacky open or in the background.</div>
-    <div class="progress" id="progress"></div>
-    <div class="box" id="checks" style="margin-top:10px"></div>
-    <button class="btn" onclick="testAlarm()">Ring a test alarm in 10 seconds</button>
-    <div class="note">Keep Wacky open. It rings in 10 seconds.</div>
-    <div class="label">Your mornings</div>
-    <div class="box"><div class="stats" id="stats" style="border:0;border-radius:0"></div><div class="week" id="week"></div></div>
-    <div class="label">Alarms</div>
+    <div class="label">Alarm checks</div>
+    <div class="box ckwrap" id="ckWrap"><div class="ckrow" onclick="this.parentNode.classList.toggle('open');hap('tick')"><div class="tx"><b>Make sure alarms ring</b><small id="ckSub"></small></div><span class="chev">›</span></div>
+      <div class="ckmore">
+        <div class="intro">A web app rings only while it's open. Allow these once, then leave Wacky open or in the background.</div>
+        <div class="progress" id="progress"></div>
+        <div class="box" id="checks"></div>
+        <button class="btn" onclick="testAlarm()">Ring a test alarm in 10 seconds</button>
+        <div class="note">Keep Wacky open. It rings in 10 seconds.</div>
+      </div></div>
+    <div hidden><div class="stats" id="stats"></div><div class="week" id="week"></div></div>
+    <div class="label">Preferences</div>
     <div class="box" id="setBox"></div>
     <div class="label">Look</div>
     <div class="themes" id="themeSeg"><button data-v="light"><i style="background:#F4F1EA;--a:#FF4D2E"></i>Light</button><button data-v="dark"><i style="background:#141210;--a:#FF4D2E"></i>Dark</button><button data-v="midnight"><i style="background:#000;--a:#9D7BFF"></i>Midnight</button></div>
@@ -836,7 +867,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 
 <div id="toast"></div>
 
-<script src="web.js?v=1.13.1"></script>
+<script src="web.js?v=1.14.0"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
 function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
@@ -1026,7 +1057,7 @@ function render() {
   const hr = n.getHours(), gr = hr >= 5 && hr < 12 ? ['Good morning', '☀️'] : hr >= 12 && hr < 17 ? ['Good afternoon', '🌤️'] : hr >= 17 && hr < 21 ? ['Good evening', '🌆'] : ['Good night', '🌙'];
   const td = DAYN[n.getDay()] + ', ' + n.getDate() + ' ' + MONTHS[n.getMonth()] + '|' + gr[0];
   if ($('#today').dataset.v !== td) { $('#today').dataset.v = td; $('#today').innerHTML = `${DAYN[n.getDay()]}, ${n.getDate()} ${MONTHS[n.getMonth()]} <span class="greet">· ${gr[0]}</span>`; }
-  renderNext(); renderNaps(); renderList(); renderDay(); badge(); tick();
+  renderNext(); renderNaps(); renderQuick(); renderList(); renderDay(); badge(); tick();
   window.Cloud && Cloud.touch();
 }
 
@@ -1041,6 +1072,14 @@ function renderNext() {
 }
 
 const NAPS = [10, 20, 30, 60];
+function renderQuick() {
+  const el = $('#quickRow'); if (!el || el.children.length) return;
+  el.innerHTML = NAPS.map(m => `<button data-m="${m}">${m < 60 ? m + ' min' : '1 hour'}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const m = +b.dataset.m; hap('confirm'); Wacky.quick(m, 'Quick alarm');
+    const t = new Date(Date.now() + m * 6e4); toast(`Quick alarm set for ${fmtS(t.getHours(), t.getMinutes())}`, null, '⚡'); render();
+  });
+}
 function renderNaps() {
   $('#naps').innerHTML = NAPS.map(m => `<button data-m="${m}">${m < 60 ? m + ' min' : '1 hour'}</button>`).join('');
   $('#naps').querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -1089,7 +1128,7 @@ function renderList() {
   watchCountdowns();
   clearTimeout(renderList.t); renderList.t = setTimeout(() => document.querySelectorAll('#p-alarms .acard.fresh').forEach(c => c.classList.remove('fresh')), 700);
   // Daybeat blocks ring too: say so here, so no alarm is a mystery
-  const ds = $('#dstrip'), dOn = blocks.filter(b => b.enabled), dNext = dOn.filter(b => b.nextAt).sort((x, y) => x.nextAt - y.nextAt)[0];
+  const ds = $('#dstrip') || document.createElement('i'), dOn = blocks.filter(b => b.enabled), dNext = dOn.filter(b => b.nextAt).sort((x, y) => x.nextAt - y.nextAt)[0];
   ds.style.display = blocks.length ? '' : 'none';
   if (blocks.length) ds.innerHTML = `<span class="ic">⏱</span><span class="tx"><b>Daybeat · ${dOn.length ? `${dOn.length} alarm${dOn.length > 1 ? 's' : ''} on` : 'alarms paused'}</b><small>${dNext ? `Next: ${esc(dNext.emoji || '')} ${esc(dNext.label)} at ${fmtS(dNext.hour, dNext.minute)}` : 'Nothing will ring from your plan'}</small></span><span class="go2">Manage ›</span>`;
   document.querySelectorAll('#p-alarms .acard').forEach(cardGestures);
@@ -1121,6 +1160,7 @@ function cardGestures(el) {
       if (pick !== (el.dataset.sw || '')) { el.dataset.sw = pick; if (pick) hap('tick'); }
       return;
     }
+    if (Math.abs(mx) > 10 && el.closest('#repList')) { mode = 'scroll'; clearTimeout(lp); return; }
     if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3) { mode = 'swipe'; clearTimeout(lp); try { el.setPointerCapture(e.pointerId); } catch (x) {} el.classList.add('drag'); }
     else if (Math.abs(my) > 10) { mode = 'scroll'; clearTimeout(lp); }
   };
@@ -1188,9 +1228,10 @@ function dragLoop() {   // one update per frame: follow the finger, find the gap
     const gr = g.getBoundingClientRect();
     if (d.y < gr.top - 30 || d.y > gr.bottom + 30) continue;
     grid = g;
+    if (g.id === 'repList') { if (d.x < gr.left + 50) g.scrollLeft -= 12; else if (d.x > gr.right - 50) g.scrollLeft += 12; }
     for (const c of g.querySelectorAll('.acard:not(.lifted)')) {
       // where the card sits in the layout (not where its glide animation currently shows it), so the gap never flickers
-      const lx = gr.left + c.offsetLeft - g.offsetLeft, ly = gr.top + c.offsetTop - g.offsetTop;
+      const lx = gr.left + c.offsetLeft - g.offsetLeft - g.scrollLeft, ly = gr.top + c.offsetTop - g.offsetTop;
       const cr = { left: lx, top: ly, right: lx + c.offsetWidth, bottom: ly + c.offsetHeight, width: c.offsetWidth };
       if (d.x >= cr.left && d.x <= cr.right && d.y >= cr.top && d.y <= cr.bottom) { target = c; after = d.x > cr.left + cr.width / 2; break; }
     }
@@ -1708,7 +1749,8 @@ function badge() {
 function renderCheck() {
   const { list } = checks(), counted = list.filter(c => c.ok !== null), good = counted.filter(c => c.ok).length;
   const nb = list.filter(c => c.ok === false && !c.soft).length;
-  $('#ckSub').textContent = nb ? `${nb} to allow` : 'all set';
+  $('#ckSub').textContent = nb ? `${nb} thing${nb > 1 ? 's' : ''} to allow · tap to fix` : 'All set ✓';
+  $('#ckWrap').classList.toggle('warn', !!nb);
   $('#progress').innerHTML = `<div class="row1"><b class="big">${good} of ${counted.length}</b><span>${good === counted.length ? 'All set' : 'ready'}</span></div><div class="bar"><i style="width:${good / counted.length * 100}%"></i></div>`;
   $('#checks').innerHTML = list.map(c => `<div class="item" data-k="${c.k}"><div class="tx"><b>${c.t}</b><small>${c.d}</small></div>
     ${c.ok ? '<span class="ok">✓</span>' : c.k === 'volume' ? '<span class="fix soft">Turn up</span>' : c.ok === null ? '<span class="fix soft">Open</span>' : '<span class="fix">Allow</span>'}</div>`).join('');
@@ -2097,8 +2139,8 @@ window.wackyShortcut = (what, n) => {
   }, 700);
 };
 </script>
-<script src="cloud.js?v=1.13.1"></script>
-<script src="web-after.js?v=1.13.1"></script>
+<script src="cloud.js?v=1.14.0"></script>
+<script src="web-after.js?v=1.14.0"></script>
 <script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>g==='settings'||g==='daybeat'?(splashDone(),go(g)):wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
 </body>
 </html>
