@@ -658,7 +658,7 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 #splash.leave::before{opacity:0}
 #splash.leave{pointer-events:none}
 #splash.out{opacity:0;transition:opacity .18s;pointer-events:none}
-#splash.bye{opacity:0;transform:scale(1.06);transition:opacity .34s cubic-bezier(.4,0,.2,1),transform .34s cubic-bezier(.4,0,.2,1);pointer-events:none}
+#splash.bye{opacity:0;transform:scale(1.05);transition:opacity .24s cubic-bezier(.4,0,.2,1),transform .24s cubic-bezier(.4,0,.2,1);pointer-events:none}
 #splash.bye #shint{opacity:0;transition:opacity .1s}
 #sstage{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;transition:transform .55s cubic-bezier(.3,1.35,.5,1)}
 #sstage .ck{width:240px;height:240px}
@@ -704,6 +704,8 @@ nav button.on svg{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
 .acard.drag{transition:none!important;will-change:transform}
 nav{backdrop-filter:blur(14px) saturate(1.5)!important;-webkit-backdrop-filter:blur(14px) saturate(1.5)!important}
 button,.item,.addTile{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* lay out only what is on screen; the rest is drawn as you scroll to it */
+#p-settings>.box,#p-settings>.themes,#p-daybeat .box{content-visibility:auto;contain-intrinsic-size:auto 220px}
 </style>
 <meta name="theme-color" content="#FF4D2E">
 <meta name="description" content="Wacky: the alarm that gets you up.">
@@ -716,7 +718,7 @@ button,.item,.addTile{-webkit-tap-highlight-color:transparent;touch-action:manip
 <meta name="apple-mobile-web-app-title" content="Wacky">
 <style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
 </style>
-<link rel="stylesheet" href="desktop.css?v=1.14.1">
+<link rel="stylesheet" href="desktop.css?v=1.14.2">
 </head>
 <body>
 
@@ -814,7 +816,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
     <div class="label">App</div>
     <div class="box"><div class="item" onclick="Wacky.checkUpdate()"><div class="tx"><b>Check for updates</b><small id="ver"></small></div><span class="fix soft">Check</span></div>
       <div class="item" onclick="eraseAll()"><div class="tx"><b style="color:var(--red)">Erase all alarms</b><small>Deletes every alarm, your Daybeat plan and saved timers. Your settings stay.</small></div><span class="fix" style="background:var(--redSoft);color:var(--red)">Erase</span></div></div>
-    <div class="note" style="margin-top:16px">Wacky works offline. Your alarms stay in this browser.</div>
+    <div class="note" style="margin-top:16px">Wacky works offline. Sign in with Google to back up your alarms and use them on your phone too.</div>
   </section>
 </div>
 
@@ -893,7 +895,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 
 <div id="toast"></div>
 
-<script src="web.js?v=1.14.1"></script>
+<script src="web.js?v=1.14.2"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
 function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
@@ -1093,7 +1095,7 @@ function paint(el, html) { if (el._h === html) return false; el.innerHTML = html
 let nextKey = null;
 function nextSwap(key) { const el = $('#next'); if (key !== nextKey && nextKey !== null && el.firstElementChild) el.firstElementChild.classList.add('swap'); nextKey = key; }
 function renderNext() {
-  const nx = Wacky.next() ? JSON.parse(Wacky.next()) : null;
+  const j = Wacky.next(), nx = j ? JSON.parse(j) : null;   // one trip to Android, not two
   nextAt = nx ? nx.at : 0;
 }
 
@@ -1775,7 +1777,9 @@ function checks() {
   if (r.autostartBrand) list.push({ k: 'autostart', ok: null, t: `${r.brand} phones: Autostart`, d: 'Your phone brand can block apps in the background. Turn on Autostart for Wacky in App info.' });
   return { r, list };
 }
-function badge() {
+function badge(force) {
+  // the permission check is a trip to Android; once every 15 s is plenty for the little dot
+  if (!force && Date.now() - (badge.t || 0) < 15000) return; badge.t = Date.now();
   const bad = checks().list.filter(c => c.ok === false && !c.soft).length;
   document.querySelector('nav button[data-p="settings"]').classList.toggle('alert', bad > 0);
 }
@@ -1793,7 +1797,7 @@ function renderCheck() {
     if (k === 'volume') { Wacky.setAlarmVolume(Math.max(80, settings.minVolume)); toast('Alarm volume turned up'); return setTimeout(renderCheck, 200); }
     Wacky.fix(k);
   });
-  badge();
+  badge(true);
 }
 let allowShown = false;
 // the popup leaves out web sound: browsers keep it off until your first tap, which turns it on anyway
@@ -2085,7 +2089,7 @@ function eraseAll() {
 /* ---------- start ---------- */
 window.wackyRefresh = () => { render(); if (page === 'settings') { renderSettings(); renderCheck(); } if (stack.includes('allow')) drawAllow(); if (page === 'timer') renderTimers(); };
 setInterval(() => { if (document.hidden) return; renderNext(); if (blocks.length && page === 'daybeat') renderDay(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); renderNext(); setHands(logoCk, new Date()); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); renderNext(); badge(true); setHands(logoCk, new Date()); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 applyTheme(); render();
 requestAnimationFrame(() => { moveInd(); enter($('#p-alarms')); });
@@ -2135,7 +2139,7 @@ let splashDone = () => {};
     sp.classList.add('bye');
     applyTheme();
     setTimeout(() => { if (page === 'alarms') ringClock(logoCk); }, 180);
-    setTimeout(() => sp.remove(), 380);
+    setTimeout(() => sp.remove(), 300);
   };
   splashDone = leave;
   ck.onclick = e => { e.stopPropagation(); if (leaving) return; ringClock(ck, true); ripple(); };
@@ -2144,21 +2148,21 @@ let splashDone = () => {};
   // remembered in the app's settings (saved to disk at once), so a quick reopen really is quick
   const today = iso(new Date()), quick = !still && (settings.introDay === today || store.getItem('introDay') === today);
   store.setItem('introDay', today); if (settings.introDay !== today) { settings.introDay = today; try { Wacky.saveSettings(JSON.stringify(settings)); } catch (e) {} }
-  if (still) { setHands(ck, new Date()); sp.classList.add('up', 'words'); T(leave, 900); }
+  if (still) { setHands(ck, new Date()); sp.classList.add('up', 'words'); T(leave, 500); }
   else if (quick) {
     // quick open: the clock (already on screen from the launch) simply fades into your alarms
     setHands(ck, new Date());
-    T(leave, 260);
+    T(leave, 90);
   }
   else {
     T(() => setHands(ck, new Date(), 2), 60);          // hands spin round to the real time
-    T(() => { ringClock(ck, true); ripple(); }, 280);   // ring!
-    T(() => sp.classList.add('up'), 1000);               // clock lifts…
-    T(() => sp.classList.add('words'), 1100);            // …and the name pops in
-    T(leave, 2400);
+    T(() => { ringClock(ck, true); ripple(); }, 220);   // ring!
+    T(() => sp.classList.add('up'), 640);                // clock lifts…
+    T(() => sp.classList.add('words'), 700);             // …and the name pops in
+    T(leave, 1450);
   }
   // Each time Wacky opens: if something could stop alarms from ringing, ask to allow it
-  setTimeout(showAllow, still ? 1400 : quick ? 1500 : 2900);
+  setTimeout(showAllow, still ? 1000 : quick ? 900 : 1900);
 })();
 
 // Long-press shortcuts on the app icon (Android already did the work)
@@ -2172,8 +2176,8 @@ window.wackyShortcut = (what, n) => {
   }, 700);
 };
 </script>
-<script src="cloud.js?v=1.14.1"></script>
-<script src="web-after.js?v=1.14.1"></script>
+<script src="cloud.js?v=1.14.2"></script>
+<script src="web-after.js?v=1.14.2"></script>
 <script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>g==='settings'||g==='daybeat'?(splashDone(),go(g)):wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
 </body>
 </html>
