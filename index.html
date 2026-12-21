@@ -718,7 +718,7 @@ button,.item,.addTile{-webkit-tap-highlight-color:transparent;touch-action:manip
 <meta name="apple-mobile-web-app-title" content="Wacky">
 <style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
 </style>
-<link rel="stylesheet" href="desktop.css?v=1.14.2">
+<link rel="stylesheet" href="desktop.css?v=1.14.3">
 </head>
 <body>
 
@@ -895,7 +895,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 
 <div id="toast"></div>
 
-<script src="web.js?v=1.14.2"></script>
+<script src="web.js?v=1.14.3"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
 function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
@@ -1081,6 +1081,7 @@ function render() {
   settings = JSON.parse(Wacky.settings());
   alarms = JSON.parse(Wacky.alarms());
   blocks = alarms.filter(a => a.routine); alarms = alarms.filter(a => !a.routine);
+  cleanPast();
   const n = new Date();
   const hr = n.getHours(), gr = hr >= 5 && hr < 12 ? ['Good morning', '☀️'] : hr >= 12 && hr < 17 ? ['Good afternoon', '🌤️'] : hr >= 17 && hr < 21 ? ['Good evening', '🌆'] : ['Good night', '🌙'];
   const td = DAYN[n.getDay()] + ', ' + n.getDate() + ' ' + MONTHS[n.getMonth()] + '|' + gr[0];
@@ -1149,11 +1150,24 @@ function card(a) {
     <div class="top"><div class="tm${f.t.length > 4 ? ' long' : ''}"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="sw ${a.enabled ? 'on' : ''}"></div></div>
     <div class="nm"><b>${esc(a.label || 'Alarm')}</b><small>${esc(when)}${note ? ` · <i>${esc(note)}</i>` : ''}</small></div>${cd}</div>`;
 }
+// A date alarm is done once its day and time are over: after a 30-minute grace (so a ringing or
+// just-dismissed alarm doesn't vanish under you), it deletes itself. A snoozed one waits for its snooze.
+const PAST_GRACE = 30 * 6e4;
+const isPast = a => a.date && !isRep(a) && dateAt(a).getTime() < Date.now() - PAST_GRACE && !(a.snoozeAt > Date.now());
+function cleanPast() {
+  const past = alarms.filter(isPast); if (!past.length) return;
+  past.forEach(a => Wacky.remove(a.id));
+  alarms = alarms.filter(a => !past.includes(a));
+  const n = past.length, one = past[0];
+  toast(n === 1 ? `${one.label || 'Alarm'} (${dateText(one.date)}) is over, so it was removed` : `${n} alarms whose dates passed were removed`, null, '🗓️');
+}
 function renderList() {
   const bytime = l => l.slice().sort((x, y) => (y.enabled - x.enabled) || ((x.snoozeAt || x.nextAt || 9e15) - (y.snoozeAt || y.nextAt || 9e15)) || (x.hour * 60 + x.minute - y.hour * 60 - y.minute));
   const own = cardOrder(), rank = id => own.indexOf(id);
   const order = l => own.length ? [...bytime(l.filter(a => rank(a.id) < 0)), ...l.filter(a => rank(a.id) >= 0).sort((x, y) => rank(x.id) - rank(y.id))] : bytime(l);
-  const cal = order(alarms.filter(a => !isRep(a))), rep = order(alarms.filter(isRep));
+  const when = a => a.snoozeAt > Date.now() ? a.snoozeAt : a.date ? dateAt(a).getTime() : a.nextAt || 9e15;
+  const byDate = l => l.slice().sort((x, y) => (when(x) - when(y)) || (x.hour * 60 + x.minute - y.hour * 60 - y.minute));
+  const cal = byDate(alarms.filter(a => !isRep(a))), rep = order(alarms.filter(isRep));
   const on = l => l.filter(a => a.enabled).length;
   $('#cntCal').textContent = cal.length ? `${on(cal)} on` : '';
   $('#cntRep').textContent = rep.length ? `${on(rep)} on` : '';
@@ -1334,6 +1348,7 @@ function rollTo(el, html, rollLast = true) {   // rollLast false: the last numbe
 // The clock in the header and the countdowns in the boxes, every second
 function tick() {
   if (document.hidden) return;   // nothing to update while Wacky isn't on screen
+  if (new Date().getSeconds() === 0 && alarms.some(isPast)) return render();
   const n = new Date(), h = n.getHours(), c24 = settings.clock24;
   const hh = c24 ? String(h).padStart(2, '0') : String(h % 12 || 12);
   rollTo($('#clkT'), `<s>${hh}</s>:<s>${String(n.getMinutes()).padStart(2, '0')}</s><span>:<s>${String(n.getSeconds()).padStart(2, '0')}</s></span>`, false);   // seconds just change (rolling them every second costs battery)
@@ -2176,8 +2191,8 @@ window.wackyShortcut = (what, n) => {
   }, 700);
 };
 </script>
-<script src="cloud.js?v=1.14.2"></script>
-<script src="web-after.js?v=1.14.2"></script>
+<script src="cloud.js?v=1.14.3"></script>
+<script src="web-after.js?v=1.14.3"></script>
 <script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>g==='settings'||g==='daybeat'?(splashDone(),go(g)):wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
 </body>
 </html>
