@@ -32,6 +32,28 @@
   const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
   const strip = a => { const c = { ...a }; delete c.nextAt; delete c.snoozeAt; delete c.skipUntil; return c; };
   const json = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
+  // The last state both sides agreed on. Kept on disk, so a change made offline (and the app closed
+  // before it reached the account) is recognised later and kept, instead of being overwritten.
+  const getBase = () => json(ls.getItem('wacky.cloudBase'), null);
+  const setBase = d => ls.setItem('wacky.cloudBase', stable(d));
+
+  /* Three-way merge: what changed on this device since the last sync wins over the account's copy
+     for that same item; everything else takes the account's changes. Deletions on either side stick. */
+  function merge(base, mine, theirs) {
+    const same = (x, y) => stable(x) === stable(y);
+    const B = new Map((base.alarms || []).map(a => [a.id, a])), L = new Map((mine.alarms || []).map(a => [a.id, a])), R = new Map((theirs.alarms || []).map(a => [a.id, a]));
+    const alarms = [];
+    new Set([...L.keys(), ...R.keys()]).forEach(id => {
+      const b = B.get(id), l = L.get(id), r = R.get(id);
+      if (l && r) alarms.push(b && same(l, b) ? r : l);           // both have it: a change here beats the account's
+      else if (l) { if (!(b && same(l, b))) alarms.push(l); }    // only here: new or changed here (unchanged = deleted elsewhere)
+      else if (r) { if (!(b && same(r, b))) alarms.push(r); }    // only there: new or changed there (unchanged = deleted here)
+    });
+    const pick = k => same(mine[k], base[k]) ? theirs[k] : mine[k];
+    const settings = { ...(theirs.settings || {}) };
+    Object.keys(mine.settings || {}).forEach(k => { if (!same((mine.settings || {})[k], (base.settings || {})[k])) settings[k] = mine.settings[k]; });
+    return { alarms: alarms.sort((x, y) => x.id < y.id ? -1 : 1), settings, presets: pick('presets'), order: pick('order') };
+  }
 
   function local() {
     const s = json(Wacky.settings(), {}); DEVICE_ONLY.forEach(k => delete s[k]);
@@ -56,7 +78,7 @@
       if (d.presets && Wacky.timerPresetsSave) Wacky.timerPresetsSave(JSON.stringify(d.presets));
       if (d.order) ls.setItem('cardOrder', JSON.stringify(d.order));
     } finally { applying = false; }
-    lastPush = stable(local());
+    lastPush = stable(local()); setBase(local());
     window.wackyRefresh && window.wackyRefresh();
     window.applyTheme && window.applyTheme();
   }
@@ -69,7 +91,7 @@
     try {
       const { c } = fb;
       await c.setDoc(c.doc(db, 'users', user.uid), { data: JSON.stringify(snap), device: dev, v: 1, updatedAt: c.serverTimestamp() });
-      lastPush = key; status = 'synced'; error = ''; ls.setItem('wacky.cloudAt', String(Date.now()));
+      lastPush = key; setBase(snap); status = 'synced'; error = ''; ls.setItem('wacky.cloudAt', String(Date.now()));
     } catch (e) { status = 'error'; error = 'Could not save to your account. Will retry.'; }
     emit();
   }
@@ -93,8 +115,13 @@
         return;
       }
       firstSnap = false;
-      if (stable(remote) !== stable(local())) apply(remote);
-      lastPush = stable(local());
+      const mine = local(), base = getBase();
+      if (stable(remote) === stable(mine)) setBase(mine);                    // already the same
+      else if (!base) { apply(merge({ alarms: [], settings: {} }, mine, remote)); lastPush = ''; touch(); } // no sync point yet (just updated): keep both
+      else if (stable(mine) === stable(base)) apply(remote);                // only the account changed
+      else if (stable(remote) === stable(base)) { lastPush = ''; touch(); } // only this device changed (e.g. offline): send it
+      else { apply(merge(base, mine, remote)); lastPush = ''; touch(); }    // both changed: keep both
+      if (stable(local()) === stable(remote)) lastPush = stable(remote);
       status = 'synced'; error = ''; ls.setItem('wacky.cloudAt', String(Date.now())); emit();
     }, () => { status = 'error'; error = 'Sync is paused (no connection).'; emit(); });
   }
@@ -145,7 +172,7 @@
     try { await push(); } catch (e) {}
     if (fb) await fb.b.signOut(auth);
     try { Wacky.googleSignOut && Wacky.googleSignOut(); } catch (e) {}
-    ls.removeItem('wacky.signedIn'); ls.removeItem('wacky.cloudUid');
+    ls.removeItem('wacky.signedIn'); ls.removeItem('wacky.cloudUid'); ls.removeItem('wacky.cloudBase');
     user = null; status = 'off'; emit();
   }
 

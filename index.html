@@ -313,7 +313,7 @@ nav{contain:layout paint}
 :root:not(.dark) .acard{border:1.5px solid var(--line);box-shadow:0 10px 24px -16px rgba(60,40,20,.35)}
 .acard:active{transform:scale(.97)}
 .acard .top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
-.acard .tm{display:flex;align-items:baseline;gap:3px;min-width:0}
+.acard .tm{display:flex;align-items:baseline;gap:3px;min-width:0;flex:1 1 auto;overflow:hidden}
 .acard .tm b{font-size:clamp(26px,24cqw,40px);line-height:.95;letter-spacing:-.6px;white-space:nowrap}
 .acard .tm span{font-size:clamp(10px,8cqw,13px);font-weight:800}
 .acard .tm.long b{font-size:clamp(22px,20cqw,36px)}
@@ -603,6 +603,7 @@ nav{background:color-mix(in srgb,var(--bg) 58%,transparent)!important;backdrop-f
 .ckrow .tx b{display:block;font-size:15.5px;font-weight:700}
 .ckrow .tx small{display:block;font-size:13px;color:var(--green);font-weight:700;margin-top:2px}
 .ckwrap.warn .ckrow .tx small{color:var(--red)}
+.ckwrap.webnote .ckrow .tx small{color:var(--ink2)}
 .ckrow .chev{transition:transform .25s}
 .ckwrap.open .ckrow .chev{transform:rotate(90deg)}
 .ckmore{display:none;padding:0 12px 14px}
@@ -706,6 +707,12 @@ nav{backdrop-filter:blur(14px) saturate(1.5)!important;-webkit-backdrop-filter:b
 button,.item,.addTile{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* lay out only what is on screen; the rest is drawn as you scroll to it */
 #p-settings>.box,#p-settings>.themes,#p-daybeat .box{content-visibility:auto;contain-intrinsic-size:auto 220px}
+.zh .zt{min-width:0;flex:1 1 auto}
+.zh .zt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qkbtn{white-space:nowrap}
+.zh .zr{white-space:nowrap;flex:none}
+.zh .zt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:340px){.zrep .zh .zr{display:none}}
 </style>
 <meta name="theme-color" content="#FF4D2E">
 <meta name="description" content="Wacky: the alarm that gets you up.">
@@ -718,7 +725,7 @@ button,.item,.addTile{-webkit-tap-highlight-color:transparent;touch-action:manip
 <meta name="apple-mobile-web-app-title" content="Wacky">
 <style>:root{--sat:calc(env(safe-area-inset-top) + 10px)!important;--sab:calc(env(safe-area-inset-bottom) + 4px)!important}
 </style>
-<link rel="stylesheet" href="desktop.css?v=1.14.3">
+<link rel="stylesheet" href="desktop.css?v=1.15.0">
 </head>
 <body>
 
@@ -895,7 +902,7 @@ document.getElementById('sstage').insertAdjacentHTML('beforeend', clockSvg());
 
 <div id="toast"></div>
 
-<script src="web.js?v=1.14.3"></script>
+<script src="web.js?v=1.15.0"></script>
 <script>
 /* bridge, with a stand-in so the page can be previewed in a browser */
 function monthNext(a, from) {   // every month on a.monthDay (short months: their last day)
@@ -1071,7 +1078,7 @@ function go(p) {
   if (p === 'settings') { renderSettings(); renderCheck(); renderAccount(); }
   if (p === 'timer') { if (!$('#tKeys').children.length) buildTimerForm(); renderTimers(); }
   if (p === 'daybeat') renderDay();
-  if (p === 'alarms') tick();
+  if (p === 'alarms') { tick(); fitTimes(); }
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.p));
 
@@ -1146,8 +1153,9 @@ function card(a) {
     : `<div class="cd idle"><span>${a.enabled ? (a.date ? 'Date passed' : 'Not ringing') : 'Off'}</span></div>`;
   const fresh = seen && !seen.has(a.id), soon = at && at - Date.now() < 36e5, glow = soon && !glowed.has(a.id + at);
   if (glow) glowed.add(a.id + at);
-  return `<div class="acard${a.enabled ? '' : ' off'}${fresh ? ' fresh' : ''}${soon ? ' soon' : ''}${glow ? ' glow' : ''}" data-id="${a.id}">
-    <div class="top"><div class="tm${f.t.length > 4 ? ' long' : ''}"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="sw ${a.enabled ? 'on' : ''}"></div></div>
+  const say = `${f.t} ${f.ap}, ${a.label || 'Alarm'}, ${when}, ${a.enabled ? 'on' : 'off'}`;
+  return `<div class="acard${a.enabled ? '' : ' off'}${fresh ? ' fresh' : ''}${soon ? ' soon' : ''}${glow ? ' glow' : ''}" data-id="${a.id}" role="button" tabindex="0" aria-label="${esc(say)}. Opens the alarm.">
+    <div class="top"><div class="tm${f.t.length > 4 ? ' long' : ''}"><b class="big">${f.t}</b><span>${f.ap}</span></div><div class="sw ${a.enabled ? 'on' : ''}" role="switch" aria-checked="${!!a.enabled}" aria-label="${esc(a.label || 'Alarm')} ${f.t} ${f.ap}"></div></div>
     <div class="nm"><b>${esc(a.label || 'Alarm')}</b><small>${esc(when)}${note ? ` · <i>${esc(note)}</i>` : ''}</small></div>${cd}</div>`;
 }
 // A date alarm is done once its day and time are over: after a 30-minute grace (so a ringing or
@@ -1181,7 +1189,19 @@ function renderList() {
   ds.style.display = blocks.length ? '' : 'none';
   if (blocks.length) ds.innerHTML = `<span class="ic">⏱</span><span class="tx"><b>Daybeat · ${dOn.length ? `${dOn.length} alarm${dOn.length > 1 ? 's' : ''} on` : 'alarms paused'}</b><small>${dNext ? `Next: ${esc(dNext.emoji || '')} ${esc(dNext.label)} at ${fmtS(dNext.hour, dNext.minute)}` : 'Nothing will ring from your plan'}</small></span><span class="go2">Manage ›</span>`;
   document.querySelectorAll('#p-alarms .acard').forEach(cardGestures);
+  fitTimes();
 }
+// Big phone text or a narrow card: shrink the time just enough that it and AM/PM fit beside the switch
+function fitTimes() {
+  if (page !== 'alarms') return;
+  document.querySelectorAll('#p-alarms .acard .tm').forEach(tm => {
+    const b = tm.firstElementChild; b.style.fontSize = '';
+    if (!tm.clientWidth || tm.scrollWidth <= tm.clientWidth + 1) return;
+    let fs = parseFloat(getComputedStyle(b).fontSize), n = 0;
+    while (tm.scrollWidth > tm.clientWidth + 1 && n++ < 14) { fs -= 1.5; b.style.fontSize = fs + 'px'; }
+  });
+}
+addEventListener('resize', () => { clearTimeout(fitTimes.t); fitTimes.t = setTimeout(fitTimes, 150); });
 
 /* ---------- card gestures: tap, swipe to switch, hold to pick up and drag ---------- */
 const cardOrder = () => { try { return JSON.parse(store.getItem('cardOrder') || '[]'); } catch (e) { return []; } };
@@ -1231,6 +1251,7 @@ function cardGestures(el) {
   };
   el.onpointerup = end;
   el.onpointercancel = e => { if (mode === 'held') { clearTimeout(lp); el.classList.remove('held'); dragging = null; mode = ''; return; } end(e); };
+  el.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); openEdit(alarms.find(a => a.id === id)); } };
   el.onclick = e => {
     if (justDone) return;
     if (e.target.classList.contains('sw')) return toggle(id);
@@ -1277,6 +1298,7 @@ function dragLoop() {   // one update per frame: follow the finger, find the gap
     const gr = g.getBoundingClientRect();
     if (d.y < gr.top - 30 || d.y > gr.bottom + 30) continue;
     grid = g;
+    if (g.id === 'calList') { break; }   // the calendar keeps date order: a card can join it, not be placed inside it
     if (g.id === 'repList') { if (d.x < gr.left + 50) g.scrollLeft -= 12; else if (d.x > gr.right - 50) g.scrollLeft += 12; }
     for (const c of g.querySelectorAll('.acard:not(.lifted)')) {
       // where the card sits in the layout (not where its glide animation currently shows it), so the gap never flickers
@@ -1318,7 +1340,7 @@ function dragEnd() {
     store.setItem('cardOrder', JSON.stringify(ids));
     const toRep = el.parentNode.id === 'repList', a = alarms.find(x => x.id === el.dataset.id);
     if (a && (d.from === 'repList') !== toRep) moveSection(a, toRep);
-    else { hap('confirm'); render(); }
+    else { hap('confirm'); render(); if (!toRep) toast('Calendar alarms stay in date order', null, '📅'); }
   }, 270);
 }
 // a calendar alarm dropped into Repeating repeats every day; a repeating one dropped into the calendar rings once, on its next day
@@ -1393,10 +1415,11 @@ function openMenu(id) {
   openSheet('menu');
 }
 function remove(a) {
+  const ord = store.getItem('cardOrder');
   Wacky.remove(a.id);
   const el = $(`.acard[data-id="${a.id}"]`);
   if (el) { el.classList.add('gone'); setTimeout(render, 220); } else render();
-  toast('Alarm deleted', { label: 'Undo', run: () => { const u = { ...a }; delete u.nextAt; delete u.snoozeAt; Wacky.save(JSON.stringify(u)); render(); } });
+  toast('Alarm deleted', { label: 'Undo', run: () => { const u = { ...a }; delete u.nextAt; delete u.snoozeAt; Wacky.save(JSON.stringify(u)); if (ord) store.setItem('cardOrder', ord); render(); } });
 }
 
 /* ---------- sheets ---------- */
@@ -1584,7 +1607,7 @@ function saveEdit() {
   delete ed.nextAt; delete ed.snoozeAt;
   const next = +Wacky.save(JSON.stringify(ed));
   hap('confirm'); closeSheets(); render();
-  if (next) toast(`Alarm set. Rings in ${until(next)}`);
+  if (next) toast(`Alarm set. Rings in ${until(next)}${window.isWeb ? ' · keep Wacky open' : ''}`);
 }
 
 /* ---------- sounds ---------- */
@@ -1801,7 +1824,8 @@ function badge(force) {
 function renderCheck() {
   const { list } = checks(), counted = list.filter(c => c.ok !== null), good = counted.filter(c => c.ok).length;
   const nb = list.filter(c => c.ok === false && !c.soft).length;
-  $('#ckSub').textContent = nb ? `${nb} thing${nb > 1 ? 's' : ''} to allow · tap to fix` : 'All set ✓';
+  $('#ckSub').textContent = nb ? `${nb} thing${nb > 1 ? 's' : ''} to allow · tap to fix` : window.isWeb ? 'Rings only while Wacky is open' : 'All set ✓';
+  $('#ckWrap').classList.toggle('webnote', !nb && !!window.isWeb);
   $('#ckWrap').classList.toggle('warn', !!nb);
   $('#progress').innerHTML = `<div class="row1"><b class="big">${good} of ${counted.length}</b><span>${good === counted.length ? 'All set' : 'ready'}</span></div><div class="bar"><i style="width:${good / counted.length * 100}%"></i></div>`;
   $('#checks').innerHTML = list.map(c => `<div class="item" data-k="${c.k}"><div class="tx"><b>${c.t}</b><small>${c.d}</small></div>
@@ -2191,8 +2215,8 @@ window.wackyShortcut = (what, n) => {
   }, 700);
 };
 </script>
-<script src="cloud.js?v=1.14.3"></script>
-<script src="web-after.js?v=1.14.3"></script>
+<script src="cloud.js?v=1.15.0"></script>
+<script src="web-after.js?v=1.15.0"></script>
 <script>(()=>{const g=new URLSearchParams(location.search).get('go');if(g)setTimeout(()=>g==='settings'||g==='daybeat'?(splashDone(),go(g)):wackyShortcut(g==='new'?'new':'timers',0),50)})()</script>
 </body>
 </html>
