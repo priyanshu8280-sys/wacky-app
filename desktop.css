@@ -81,3 +81,23 @@
   .zrep .acards { margin: 0 -14px; padding: 2px 14px 10px; }
   .zcal .acards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 }
+
+/* Side patterns on wide screens: ripples spreading in from the edges, like a ringing alarm,
+   over a fine dot grid. They fade out before the alarms, so the middle stays calm.
+   One layer at the very start of the page, so it sits under everything else. */
+@media (min-width: 1300px) {
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    --w: calc((100vw - 1180px) / 2);
+    --ring: color-mix(in srgb, var(--red) 20%, transparent);
+    --dot: color-mix(in srgb, var(--ink) 14%, transparent);
+    background:
+      repeating-radial-gradient(circle at 0% 46%, transparent 0 38px, var(--ring) 38px 39.5px) left top / var(--w) 100% no-repeat,
+      repeating-radial-gradient(circle at 100% 54%, transparent 0 38px, var(--ring) 38px 39.5px) right top / var(--w) 100% no-repeat,
+      radial-gradient(var(--dot) 1.2px, transparent 1.7px) 0 0 / 22px 22px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(var(--w) * .12), rgba(0,0,0,.45) calc(var(--w) * .6), transparent var(--w)),
+                        linear-gradient(to left, #000 calc(var(--w) * .12), rgba(0,0,0,.45) calc(var(--w) * .6), transparent var(--w));
+            mask-image: linear-gradient(to right, #000 calc(var(--w) * .12), rgba(0,0,0,.45) calc(var(--w) * .6), transparent var(--w)),
+                        linear-gradient(to left, #000 calc(var(--w) * .12), rgba(0,0,0,.45) calc(var(--w) * .6), transparent var(--w));
+  }
+}
